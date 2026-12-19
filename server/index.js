@@ -1,3 +1,4 @@
+import { receiveCalWebhook } from "../src/lib/bookings.js";
 import { reply, submitInquiry } from "../src/lib/inquiries.js";
 import { findRedirect } from "../src/lib/redirects.js";
 
@@ -8,17 +9,16 @@ export default {
     // Old bookmarks and retired pages should still have a useful destination.
     const destination = findRedirect(url.pathname);
     if (destination) return Response.redirect(new URL(destination, url), 307);
-    if (url.pathname === "/api/inquiries") {
-      return submitInquiry(
-        request,
-        async (sql, values) => {
-          const result = await env.DB.prepare(sql)
-            .bind(...values)
-            .run();
-          return result.success ? result.meta?.changes : -1;
-        },
-        url.origin,
-      );
+    const execute = async (sql, values) => {
+      const result = await env.DB.prepare(sql)
+        .bind(...values)
+        .run();
+      return result.success ? result.meta?.changes : -1;
+    };
+    if (url.pathname === "/api/inquiries") return submitInquiry(request, execute, url.origin);
+    if (url.pathname === "/api/cal-webhook") {
+      // Store the secret as a Worker secret named CALCOM_WEBHOOK_SECRET, never in the code.
+      return receiveCalWebhook(request, execute, env.CALCOM_WEBHOOK_SECRET || "");
     }
     if (url.pathname.startsWith("/api/")) return reply(404, "Page not found.");
     return env.ASSETS.fetch(request);

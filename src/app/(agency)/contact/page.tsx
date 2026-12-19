@@ -22,12 +22,12 @@ const channels = [
 const options = [
   {
     href: "#book",
-    name: "Book a consultation",
+    name: "Book a free consultation",
     description: `Choose a ${site.consultation.minutes}-minute call time in your own time zone.`,
   },
   {
     href: "#brief",
-    name: "Send a brief",
+    name: "Send a project brief",
     description: "Describe the project and we’ll reply with questions or a suggested first step.",
   },
   ...(channels.length
@@ -45,11 +45,12 @@ export default function Contact() {
   return (
     <Book active="Contact">
       <Intro
-        title="Let’s talk about your project."
+        title="Let’s discuss your next project."
         label="Contact Devtrel"
-        copy={`Book a consultation or send a short brief. We reply within ${site.replyWithin}, and nothing you send commits you to anything.`}
-        href="#start"
-        cta="Choose how to start"
+        copy={`Schedule a free consultation at a time that suits you, or send a project brief if you’d rather start in writing. We reply within ${site.replyWithin}, and nothing you send commits you to anything.`}
+        href="#book"
+        cta="Book a free consultation"
+        secondary={{ href: "#brief", label: "Send a project brief" }}
       >
         <Art name="contact" />
       </Intro>

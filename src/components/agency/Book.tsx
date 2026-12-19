@@ -84,6 +84,7 @@ export function Intro({
   tone = "",
   href = "#story",
   cta = "Explore",
+  secondary,
 }: {
   label: string;
   title: string;
@@ -92,6 +93,8 @@ export function Intro({
   tone?: string;
   href?: string;
   cta?: string;
+  /** With a second action, the first becomes a primary button. */
+  secondary?: { href: string; label: string };
 }) {
   return (
     <section data-scene="pin" className={"dt-intro " + tone}>
@@ -100,9 +103,20 @@ export function Intro({
           <p className="dt-label">{label}</p>
           <h1>{title}</h1>
           <p className="dt-copy">{copy}</p>
-          <a className="dt-underline" href={href}>
-            {cta}
-          </a>
+          {secondary ? (
+            <div className="dt-intro-actions">
+              <a className="primary" href={href}>
+                {cta}
+              </a>
+              <a className="dt-underline" href={secondary.href}>
+                {secondary.label}
+              </a>
+            </div>
+          ) : (
+            <a className="dt-underline" href={href}>
+              {cta}
+            </a>
+          )}
         </div>
         <div className="dt-exhibit">{children}</div>
       </div>

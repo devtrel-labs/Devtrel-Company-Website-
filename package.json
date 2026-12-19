@@ -14,7 +14,8 @@
     "test": "node --test tests/*.test.mjs",
     "build:sites": "node scripts/build-sites.mjs",
     "preview:sites": "node tools/preview.mjs",
-    "test:production": "node --test tests/production.mjs"
+    "test:production": "node --test tests/production.mjs",
+    "test:e2e": "node --test tests/booking.e2e.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

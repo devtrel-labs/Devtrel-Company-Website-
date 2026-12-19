@@ -52,7 +52,10 @@ createServer(async (req, res) => {
         body: req.method === "POST" ? req : undefined,
         duplex: "half",
       });
-      const out = await worker.fetch(request, { DB });
+      const out = await worker.fetch(request, {
+        DB,
+        CALCOM_WEBHOOK_SECRET: process.env.CALCOM_WEBHOOK_SECRET,
+      });
       res.writeHead(out.status, Object.fromEntries(out.headers));
       res.end(await out.text());
       return;

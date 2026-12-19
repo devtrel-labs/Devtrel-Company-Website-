@@ -1,26 +1,16 @@
 "use client";
-import { useEffect, useImperativeHandle, useRef, useState, type FormEvent, type Ref } from "react";
-import { services as lines } from "@/content/services";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { budgets, serviceOptions, timelines, type BriefDraft } from "@/content/brief";
 
-// Keep these values in step with the accepted lists in src/lib/inquiries.js.
-const options = [
-  ...lines.map((s) => [s.id, s.short] as const),
-  ["unsure", "Help me decide"] as const,
-];
-const budgets = [
-  ["under-5k", "Under $5k"],
-  ["5k-15k", "$5k–$15k"],
-  ["15k-50k", "$15k–$50k"],
-  ["50k-plus", "$50k+"],
-  ["unsure", "Not sure yet"],
-] as const;
-const timelines = [
-  ["now", "Within a month"],
-  ["1-3-months", "In 1–3 months"],
-  ["3-6-months", "In 3–6 months"],
-  ["exploring", "Just exploring"],
-] as const;
-// Links and buttons from before the four service lines.
+const options = serviceOptions.map((o) => [o.id, o.short] as const); // Links and buttons from before the four service lines.
 const renamed: Record<string, string> = {
   mobile: "web",
   seo: "growth",
@@ -30,6 +20,20 @@ const renamed: Record<string, string> = {
 
 export type BriefHandle = { prepare: (service?: string) => void };
 export type CallRequest = { at: string; label: string };
+
+function draftOf(form: HTMLFormElement): BriefDraft {
+  const data = new FormData(form);
+  const text = (name: string) => String(data.get(name) ?? "").trim();
+  return {
+    name: text("name"),
+    email: text("email"),
+    company: text("company"),
+    services: data.getAll("services").map(String),
+    budget: text("budget"),
+    timeline: text("timeline"),
+    project: text("project"),
+  };
+}
 
 function zone() {
   try {
@@ -45,13 +49,19 @@ export default function ProjectBrief({
   call,
   onClearCall,
   onSent,
+  onDraft,
+  afterSent,
 }: {
   ref?: Ref<BriefHandle>;
   standalone?: boolean;
   /** A preferred consultation time chosen on the Contact page. */
   call?: CallRequest | null;
   onClearCall?: () => void;
-  onSent?: () => void;
+  onSent?: (brief: BriefDraft) => void;
+  /** Reports what the visitor has typed, so a booking can reuse it. */
+  onDraft?: (draft: BriefDraft) => void;
+  /** Extra actions shown after a brief is sent. */
+  afterSent?: ReactNode;
 }) {
   const [services, setServices] = useState<string[]>([]);
   const [message, setMessage] = useState("");
@@ -168,7 +178,7 @@ export default function ProjectBrief({
       setServices([]);
       setSentCall(call ?? null);
       setStatus("sent");
-      onSent?.();
+      onSent?.({ ...record, services: record.services.map(String) });
     } catch {
       setMessage("We couldn’t confirm receipt. Check your connection and try again.");
       setStatus("ready");
@@ -184,6 +194,7 @@ export default function ProjectBrief({
         action="/api/inquiries"
         method="post"
         onSubmit={sendInquiry}
+        onChange={(event) => onDraft?.(draftOf(event.currentTarget))}
         hidden={sent}
         aria-busy={pending}
       >
@@ -343,17 +354,20 @@ export default function ProjectBrief({
             ? `We’ll confirm ${sentCall.label} or suggest the closest alternative by email.`
             : "Your brief is in our project inbox. We’ll use the email you provided to follow up."}
         </p>
-        <button
-          className="primary"
-          type="button"
-          onClick={(event) => {
-            setSentCall(null);
-            if (standalone) setStatus("ready");
-            else event.currentTarget.closest("dialog")?.close();
-          }}
-        >
-          {standalone ? "Write another brief" : "Done"}
-        </button>
+        <div className="success-actions">
+          {afterSent}
+          <button
+            className={afterSent ? "under" : "primary"}
+            type="button"
+            onClick={(event) => {
+              setSentCall(null);
+              if (standalone) setStatus("ready");
+              else event.currentTarget.closest("dialog")?.close();
+            }}
+          >
+            {standalone ? "Write another brief" : "Done"}
+          </button>
+        </div>
       </div>
     </>
   );

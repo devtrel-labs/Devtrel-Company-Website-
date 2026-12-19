@@ -1,5 +1,17 @@
 import { Book, Intro } from "./Book";
 import Art from "./Art";
+import { calcom } from "@/content/booking";
+
+// Shown only when online booking through Cal.com is switched on.
+const booking: [string, string][] = calcom.username
+  ? [
+      [
+        "Booking a call",
+        "Consultation bookings are made through Cal.com, which handles the booking form, confirmation and reminder emails, rescheduling and cancellation. Booked calls are added to our Google Calendar and usually include a Google Meet link, so your name, email, booking answers and the meeting time are processed by Cal.com and Google under their own privacy terms. Cal.com tells us when a booking is made, moved or cancelled, and we keep a record of its status and time, your name, email and time zone, and your answers about company, service, budget and timeline.",
+      ],
+    ]
+  : [];
+
 const notices = {
   privacy: [
     [
@@ -18,6 +30,7 @@ const notices = {
       "Interactive examples",
       "The service illustrations use sample data. Changing a selection in an example only affects what you see on the page. To share information with us, use the inquiry form.",
     ],
+    ...booking,
     [
       "Questions about your information",
       "To ask about a submission, request a correction or ask us to remove your information, use the contact form with the same email address and identify your request as a privacy inquiry. We may need to verify the request before responding.",

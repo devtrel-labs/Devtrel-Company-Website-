@@ -6,6 +6,8 @@ const sites = process.env.DEVTREL_SITES_BUILD === "1";
 /** @type {import('next').NextConfig} */
 const config = {
   devIndicators: false,
+  // The booking end-to-end test builds into its own folder so it never replaces .next.
+  ...(process.env.DEVTREL_DIST_DIR ? { distDir: process.env.DEVTREL_DIST_DIR } : {}),
   poweredByHeader: false,
   // The Sites staging folder shares node_modules with the root project.
   turbopack: { root: sites ? resolve("..") : process.cwd() },

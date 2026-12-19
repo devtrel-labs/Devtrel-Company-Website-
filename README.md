@@ -31,11 +31,82 @@ Use `/contact?service=web#brief` to preselect a service (`web`, `ai`, `security`
 | `replyWithin` | The reply promise used across the Contact page. |
 | `regions` | Rows in the time zone coverage table. |
 
-The budget ranges in the brief are in US dollars. Change them in `src/components/dialogs/ProjectBrief.tsx` and `src/lib/inquiries.js` together.
+The budget ranges in the brief are in US dollars. Change the labels in `src/content/brief.ts` and the ids in `src/lib/inquiries.js` together.
 
-### Booking a consultation
+## Online booking (Cal.com, Google Calendar and Google Meet)
 
-The picker shows studio hours converted to the visitor's time zone, at least 12 hours ahead, over the next six working days. Choosing a time attaches it to the brief, so one submission records both the request and the project details. It is a request, not a reservation. Confirm each call by email. If you set `calendarUrl`, visitors can also book directly in that calendar.
+The Contact page books consultations through Cal.com's official embed. Cal.com's native integrations do the rest: it reads your Google Calendar to hide busy times and prevent double bookings, writes confirmed bookings to the calendar with the client's details, creates the Google Meet link, sends confirmation and reminder emails to both sides, and handles rescheduling and cancellation (which frees the slot). The website builds no calendar or Meet logic of its own and never sees Google credentials.
+
+| Situation | What visitors see |
+| --- | --- |
+| `NEXT_PUBLIC_CALCOM_USERNAME` is empty | The manual "request a time" picker. It's a request, not a reservation, so confirm each one by email. |
+| Cal.com is configured | A meeting type selector and the live Cal.com booker. Times use the visitor's time zone, which Cal.com detects and lets them change. |
+| Cal.com is configured but fails to load (script blocked, link error or no response within 15 s) | A short notice, then the manual picker. Briefs keep working. |
+
+After Cal.com reports a booking, the page shows a confirmation with the date, time, time zone, the Google Meet link when Cal.com provides it, and links to reschedule or cancel. A booking that needs approval shows as **requested**, not booked. If a visitor starts the project brief first, **Fill in my details from the brief** (or **Book a call about this brief** after sending it) reloads the booker with their name, email, company, service, budget, timeline and description already filled in.
+
+The code is in `src/components/contact/CalBooking.tsx` (booker and confirmation), `src/lib/cal-embed.ts` (Cal.com's loader) and `src/content/booking.ts` (configuration and meeting types).
+
+### 1. Set up Cal.com
+
+1. Create the account, ideally with the company Google Workspace address. A team account (`team/devtrel`) also works as the username.
+2. Under **Settings > Calendars**, connect Google Calendar with the Workspace account. Turn on conflict checking for every calendar that should block time, and choose the calendar where new bookings are added.
+3. Under **Settings > Conferencing**, install **Google Meet** and set it as the default.
+4. Under **Availability**, set your working hours and time zone. The page never hardcodes availability. Cal.com is the source of truth.
+5. Create four event types. Use these slugs, or change `meetingTypes` in `src/content/booking.ts` to match yours:
+
+   | Event type | Slug | Length |
+   | --- | --- | --- |
+   | Free Discovery Call | `discovery-call` | 30 min |
+   | Technical Consultation | `technical-consultation` | 30 min |
+   | Project Discussion | `project-discussion` | 30 min |
+   | Existing Client Meeting | `client-meeting` | 30 min |
+
+   In each one, set **Location** to Google Meet, and under **Limits** set a buffer (for example 10 minutes before and after) and a minimum notice (for example 12 hours). Turn on **Requires confirmation** if you want to approve bookings first.
+6. In each event type's **Advanced > Booking questions**, keep Name, Email and Additional notes, and add these questions. The **identifier** must match `calcom.fields` in `src/content/booking.ts`, and select options must use exactly these labels so the brief can prefill them:
+
+   | Identifier | Type | Options |
+   | --- | --- | --- |
+   | `company` | Short text, optional | |
+   | `service` | Select | Web & Mobile Development, AI Automation, Cybersecurity & Compliance, SEO & Digital Growth, Not sure yet |
+   | `budget` | Select | Under $5k, $5k–$15k, $15k–$50k, $50k+, Not sure yet |
+   | `timeline` | Select | Within a month, In 1–3 months, In 3–6 months, Just exploring |
+
+7. Make one test booking on the Cal.com page itself. Check that the event appears in Google Calendar with a Meet link and that both confirmation emails arrive.
+
+### 2. Configure the website
+
+Set these before `npm run build`. Next.js builds `NEXT_PUBLIC_` values into the page, so changing them needs a rebuild. They are the same values as your public booking link, so they are safe in the browser.
+
+| Variable | Example | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CALCOM_USERNAME` | `devtrel` | Turns on the live booker. |
+| `NEXT_PUBLIC_CALCOM_EVENT_TYPE` | `discovery-call` | Meeting type selected first. |
+| `NEXT_PUBLIC_CALCOM_ORIGIN` | `https://cal.eu` | Only for Cal.com EU or self-hosted. Default `https://cal.com`. |
+| `NEXT_PUBLIC_CALCOM_EMBED_URL` | | Only if your instance serves `embed.js` elsewhere. |
+| `NEXT_PUBLIC_CALCOM_LOAD_TIMEOUT_MS` | `15000` | Wait before falling back to the manual picker. |
+| `CALCOM_WEBHOOK_SECRET` | (random string) | **Secret, server only.** Verifies webhooks. |
+
+See `.env.example`. Never commit real values or put the webhook secret in a `NEXT_PUBLIC_` variable.
+
+### 3. Webhook (optional, recommended)
+
+The webhook keeps a minimal record of each booking next to the project briefs: status, time, event type, attendee name, email and time zone, the company, service, budget and timeline answers, and the meeting link. The project description stays in Cal.com.
+
+1. Generate a long random secret and set it as `CALCOM_WEBHOOK_SECRET`. On the Node server, use an environment variable. On the hosted Worker, store it as a secret.
+2. In Cal.com, go to **Settings > Developer > Webhooks** and add `https://<your domain>/api/cal-webhook` with the same secret. Select Booking created, Booking rescheduled, Booking cancelled, Booking requested and Booking rejected.
+3. Apply `drizzle/0002_bookings.sql` (see the migration notes below) and use Cal.com's **Ping test**.
+
+Every request is checked against the `X-Cal-Signature-256` HMAC-SHA256 signature before anything is read. Without a secret, the endpoint refuses all requests. Repeated deliveries change nothing, and events that arrive out of order never move a booking backwards: a late "created" can't undo a cancellation. A reschedule marks the old booking `rescheduled` and links it to the new one. If the database is unavailable, the endpoint returns 503 without echoing any data.
+
+### Deployment checklist
+
+1. Finish the Cal.com setup above and make a test booking on Cal.com.
+2. Set the `NEXT_PUBLIC_CALCOM_*` variables, then run `npm run build`.
+3. Apply `drizzle/0001_inquiry_details.sql` and `drizzle/0002_bookings.sql` to the hosted D1 database. The Node server applies them automatically.
+4. Set `CALCOM_WEBHOOK_SECRET` on the server or Worker and add the webhook in Cal.com.
+5. Deploy. On the live Contact page, book a real call, then reschedule and cancel it from the confirmation email. Check Google Calendar each time, and check the `bookings` table if you use the webhook.
+6. If the site sets a Content Security Policy, allow `https://app.cal.com` in `script-src`, and `https://cal.com` and `https://app.cal.com` in `frame-src` (or your EU or self-hosted origin).
 
 ### Retired URLs
 
@@ -70,10 +141,13 @@ npm test
 npm run typecheck
 npm run build
 npm run test:production
+npm run test:e2e
 npm start
 ```
 
-The unit tests exercise validation, safe retries, conflicts, the database upgrade, redirects and consultation time zone maths against in-memory data. The production test starts the built app on a temporary loopback port, checks the sitemap, every internal link and anchor, the key content of each page, legacy redirects and the error page, and submits a sample brief with a requested call twice to a disposable database. It closes the server and removes the test data on completion.
+`npm run test:e2e` builds a copy of the site with a test Cal.com username into `.next-e2e` (your `.next` build is untouched) and drives the Contact page in headless Edge or Chrome. It intercepts the Cal.com embed script and answers with a stand-in that implements the embed's events, so it checks the website's side of booking: meeting types, prefill from the brief, confirmed and pending bookings, time zones, the Meet link, reschedule and cancel updates, all three fallbacks, brief submission and mobile, tablet and desktop layouts. It does not contact Cal.com, Google Calendar or Google Meet. Set `E2E_SKIP_BUILD=1` to reuse the last build and `E2E_SHOTS=<folder>` to save screenshots.
+
+The unit tests exercise validation, safe retries, conflicts, webhook signatures and idempotent booking updates, the database upgrade, redirects and consultation time zone maths against in-memory data. The production test starts the built app on a temporary loopback port, checks the sitemap, every internal link and anchor, the key content of each page, legacy redirects and the error page, and submits a sample brief with a requested call twice to a disposable database. It closes the server and removes the test data on completion.
 
 ## Edit the site
 
@@ -112,6 +186,6 @@ npm run build:sites
 npm run preview:sites
 ```
 
-Open [localhost:8772](http://127.0.0.1:8772). This preview uses an in-memory database that resets on exit. The build exports the Next.js pages to `dist/client` and bundles the Worker in `dist/server/index.js`. On the hosted site, `server/index.js` saves inquiries through the existing D1 binding named `DB`. Keep the Worker, hosting manifest and the migrations under `drizzle/` together. Apply `0001_inquiry_details.sql` to the D1 database before deploying this version. Uploading only the static pages would leave the form without an endpoint.
+Open [localhost:8772](http://127.0.0.1:8772). This preview uses an in-memory database that resets on exit. The build exports the Next.js pages to `dist/client` and bundles the Worker in `dist/server/index.js`. On the hosted site, `server/index.js` saves inquiries through the existing D1 binding named `DB`. Keep the Worker, hosting manifest and the migrations under `drizzle/` together. Apply `0001_inquiry_details.sql` and `0002_bookings.sql` to the D1 database before deploying this version. The Worker serves the Cal.com webhook at `/api/cal-webhook` and reads `CALCOM_WEBHOOK_SECRET` from its secrets. Uploading only the static pages would leave the form without an endpoint.
 
 The regular Node build remains in `.next/` and uses `npm start`. The hosted build does not replace it.

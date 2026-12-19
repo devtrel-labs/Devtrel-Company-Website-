@@ -209,6 +209,12 @@ form p:empty {
 .success h2 {
   font-size: clamp(2.5rem, 4.5vw, 3.7rem);
 }
+.success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1em 1.6em;
+}
 .success p {
   margin: 1.2em 0 2em;
   font-size: 1.08rem;

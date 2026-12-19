@@ -6,7 +6,7 @@ export const site = {
     // TODO: confirm the call length and whether the first call is free.
     minutes: 30,
     free: true as boolean,
-    // Optional live scheduling link (Cal.com, Calendly, Google Calendar booking pageâ€¦).
+    // Optional live scheduling link (Cal.com, Calendly, Google Calendar booking page…).
     // When set, the Contact page shows an "Open the live calendar" button next to the picker.
     calendarUrl: "" as string,
   },
@@ -15,7 +15,7 @@ export const site = {
   studio: {
     // TODO: set your team's IANA time zone, e.g. "Europe/London" or "Asia/Karachi".
     timeZone: "UTC" as string,
-    // Working days, 1 = Monday â€¦ 7 = Sunday.
+    // Working days, 1 = Monday … 7 = Sunday.
     days: [1, 2, 3, 4, 5],
     // Consultation hours in the studio time zone (24-hour clock, end is exclusive).
     start: 9,

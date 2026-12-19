@@ -153,6 +153,20 @@
 .dt-intro .dt-label {
   margin-bottom: clamp(24px, 3.4vw, 66px);
 }
+.dt-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1em 2em;
+  margin-top: 2em;
+}
+.dt-intro-actions .primary {
+  font-size: clamp(1rem, 1.25vw, 1.8rem);
+  min-height: 3.2em;
+}
+.dt-lead .dt-intro-actions .dt-underline {
+  margin-top: 0;
+}
 .dt-exhibit,
 .dt-feature {
   position: relative;
