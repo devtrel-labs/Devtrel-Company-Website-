@@ -1,0 +1,445 @@
+/* Project walkthroughs */
+.dt-handoff {
+  min-height: 174svh;
+  background: var(--sun);
+}
+.dt-handoff > div,
+.dt-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  gap: 6vw;
+  padding: var(--space) var(--gutter);
+}
+.dt-handoff > div {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  align-items: center;
+  padding-block: 9svh;
+}
+.dt-handoff img {
+  height: min(73svh, 54vw);
+  object-fit: contain;
+}
+.dt-contact > div:first-child {
+  position: sticky;
+  top: calc(var(--nav) + 34px);
+}
+.dt-contact h3 {
+  margin-top: 1.4em;
+}
+.dt-handoff .dt-copy,
+.dt-contact .dt-copy,
+.dt-index .dt-copy {
+  margin-top: 1em;
+}
+.dt-book .dt-contact#brief {
+  max-width: none;
+  padding-block: clamp(48px, 7vw, 135px);
+  align-items: start;
+}
+.dt-book .dt-form {
+  padding: 1vw;
+  border: 1px solid #10100f42;
+  max-width: 880px;
+  width: 100%;
+  margin-inline: auto;
+  background: white;
+}
+.dt-book .dt-form h2 {
+  font-size: clamp(2rem, 3.6vw, 4.1rem);
+}
+.dt-form :is(input, textarea) {
+  background: #fafaf8;
+}
+.dt-form [hidden] {
+  display: none;
+}
+.dt-map {
+  background: var(--sun);
+  padding: var(--space) var(--gutter);
+}
+.dt-map > div:first-child {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: clamp(26px, 4.8vw, 100px);
+  flex-wrap: wrap;
+}
+.dt-map iframe {
+  height: clamp(480px, 65svh, 870px);
+  border: 0;
+  background: var(--ink);
+}
+.dt-map > .fbk-app,
+.dt-map > iframe {
+  transform: translateY(calc(48px * (1 - var(--reveal))));
+}
+.dt-exhibit .fbk-hero {
+  max-width: 72svh;
+  margin: auto;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.dt-feature img.dt-fit {
+  object-fit: contain;
+}
+.dt-faq-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.3rem 4vw;
+  padding: clamp(35px, 4.5vw, 75px) var(--gutter);
+  background: var(--ink);
+  color: var(--paper);
+}
+.dt-faq-nav a {
+  font-size: clamp(1.1rem, 1.7vw, 2.25rem);
+  border-bottom: 1px solid;
+  padding-bottom: 0.28em;
+}
+.dt-faq-nav a:hover {
+  color: var(--sun);
+}
+@media (min-width: 881px) and (min-aspect-ratio: 9/10) {
+  .dt-reverse {
+    grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  }
+  .dt-reverse .dt-feature {
+    order: -1;
+  }
+  .dt-book .dt-intro:is(.dt-detail, .dt-industry, .dt-policy) h1 {
+    font-size: min(6.2vw, 14svh, 10rem);
+  }
+}
+/* Seven service illustrations */
+.dt-detail,
+.dt-intro:has(.fbk-hero) {
+  min-height: 166svh;
+}
+.dt-diagram {
+  --p: var(--progress);
+  aspect-ratio: 1.66;
+}
+.dt-browser,
+.dt-promotion {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  box-shadow:
+    0 10px 0 var(--ink),
+    0 45px 55px -26px #6e400070;
+  transform: perspective(1200px) rotateY(calc(-15deg + 15deg * var(--progress)))
+    rotateZ(calc(4deg - 4deg * var(--progress)));
+}
+.dt-browser img {
+  position: absolute;
+  inset: 0;
+}
+.dt-browser img + img {
+  clip-path: inset(0 calc(12% + 88% * var(--progress)) 0 0);
+}
+.dt-browser i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(12% + 88% * var(--progress));
+  width: 3px;
+  background: var(--sun);
+}
+.dt-browser i:after {
+  content: "↔";
+  background: var(--sun);
+  color: var(--ink);
+  width: 2.3em;
+  height: 2.3em;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  transform: translate(-45%, -50%);
+  border-radius: 50%;
+}
+.dt-phone {
+  margin: auto;
+  position: relative;
+  font-size: clamp(12px, min(1.25vw, 2.06svh), 28px);
+  aspect-ratio: 1/1.87;
+  width: 16em;
+  padding: 2.75em 1em 1.5em;
+  background: #fffefa;
+  border: 0.56em solid var(--ink);
+  border-radius: 2.6em;
+  box-shadow:
+    0 0.13em 0.1em 0.12em #493a06,
+    0 2.5em 3.5em -0.8em #71450078;
+  transform: rotate(calc(-11deg + 15deg * var(--progress)));
+}
+.dt-phone:before {
+  content: "";
+  position: absolute;
+  width: 31%;
+  height: 3%;
+  top: 2.4%;
+  left: 34.5%;
+  border-radius: 2em;
+  background: var(--ink);
+}
+.dt-phone span,
+.dt-phone b,
+.dt-phone strong {
+  display: block;
+}
+.dt-phone span {
+  font-size: 0.8em;
+}
+.dt-phone b {
+  font: 650 1.78em/1.12 var(--display);
+  letter-spacing: -0.04em;
+  margin-block: 0.15em 0.5em;
+}
+.dt-phone > div:not(.dt-phone-status) {
+  background: var(--sun);
+  border-radius: 0.4em;
+  overflow: hidden;
+  margin-bottom: 0.9em;
+}
+.dt-exhibit .dt-phone .ms-art {
+  aspect-ratio: 1.26;
+}
+.dt-phone-status {
+  display: grid;
+  margin-top: 1.1em;
+  border-radius: 2em;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+}
+.dt-phone-status i {
+  font-style: normal;
+  grid-area: 1/1;
+  text-align: center;
+  padding: 0.68em;
+  font-size: 0.9em;
+  transform: translateY(calc(clamp(0, var(--progress) * 5 - 2, 1) * -100%));
+}
+.dt-phone-status i + i {
+  background: var(--sun);
+  color: var(--ink);
+  transform: translateY(calc((1 - clamp(0, var(--progress) * 5 - 2, 1)) * 100%));
+}
+.dt-detail-ai .dt-exhibit {
+  align-self: start;
+  transform: none;
+}
+.dt-detail-ai .dt-exhibit > img {
+  width: 100%;
+  transform: translateY(calc(var(--progress) * 10svh - 14%)) rotate(calc(var(--progress) * 12deg));
+  transform-origin: 0 0;
+}
+.dt-optic,
+.dt-protect,
+.dt-voice {
+  position: relative;
+  max-width: 68svh;
+  aspect-ratio: 1;
+  margin: auto;
+}
+.dt-optic {
+  overflow: hidden;
+  border-radius: 50%;
+}
+.dt-optic img {
+  transform: scale(calc(1.12 + var(--progress) * 1.4)) rotate(calc(var(--progress) * 50deg));
+  transform-origin: 53% 50%;
+}
+.dt-protect img {
+  transform: rotate(calc(-12deg + var(--progress) * 19deg));
+}
+.dt-protect i {
+  position: absolute;
+  inset: calc(16% + 72% * var(--progress)) 6% auto;
+  border-top: 2px solid white;
+  box-shadow: 0 0 10px white;
+}
+.dt-voice img {
+  width: 76%;
+  margin: auto;
+  transform: rotate(calc(9deg - var(--progress) * 21deg));
+  object-fit: contain;
+}
+.dt-voice p,
+.dt-promotion span {
+  width: fit-content;
+  position: absolute;
+  left: 1%;
+  top: 15%;
+  font-size: clamp(1rem, 1.65vw, 2rem);
+  letter-spacing: -0.033em;
+  line-height: 1.14;
+  border-radius: 1.15em 1.15em 1.15em 0.17em;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.72em 1.05em;
+  transform: translateY(calc(var(--progress) * -1.8em));
+}
+.dt-voice p + p,
+.dt-promotion span + span {
+  inset: auto 1% 10% auto;
+  border-radius: 1.15em 1.15em 0.17em 1.15em;
+  background: var(--paper);
+  color: var(--ink);
+  transform: translateY(calc((1 - var(--progress)) * 3em));
+  opacity: clamp(0, var(--progress) * 3, 1);
+}
+.dt-promotion {
+  transform: rotate(calc(-5deg + 5deg * var(--progress)));
+}
+.dt-promotion img {
+  transform: scale(calc(1 + var(--progress) * 0.3));
+}
+.dt-promotion span {
+  background: var(--sun);
+  color: var(--ink);
+  left: 6%;
+  top: 22%;
+  border-radius: 1.2em;
+  font-size: clamp(1rem, 1.2vw, 1.65rem);
+}
+.dt-promotion span + span {
+  right: 5%;
+  border-radius: 1.2em;
+}
+@media (max-width: 880px), (max-aspect-ratio: 9/10) {
+  .dt-handoff > div,
+  .dt-contact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+    align-content: center;
+  }
+  .dt-handoff img {
+    height: min(44svh, 82vw);
+  }
+  .dt-contact > div:first-child {
+    position: static;
+  }
+  .dt-book .dt-form {
+    padding: 0;
+  }
+  .dt-form form {
+    padding: 20px;
+  }
+  .dt-map iframe {
+    height: 650px;
+  }
+  .dt-optic,
+  .dt-protect,
+  .dt-voice,
+  .dt-exhibit .fbk-hero {
+    max-width: min(95%, 40svh);
+  }
+  .dt-phone {
+    font-size: clamp(10px, 1.36svh, 19px);
+  }
+  .dt-detail-ai .dt-exhibit > img {
+    transform: rotate(calc(-14deg + 20deg * var(--progress)));
+  }
+  .dt-browser,
+  .dt-promotion {
+    max-width: 58svh;
+    margin: auto;
+  }
+  .dt-voice p,
+  .dt-promotion span {
+    font-size: clamp(0.85rem, 3vw, 1.3rem);
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 620px) {
+  .dt-handoff,
+  .dt-intro:is(.dt-detail, :has(.fbk-hero)) {
+    min-height: 0;
+  }
+  .dt-handoff > div {
+    position: relative;
+  }
+  .dt-optic img,
+  .dt-detail-ai .dt-exhibit > img {
+    transform: none;
+  }
+}
+.dt-exhibit .dt-illustration {
+  display: block;
+  max-height: 68svh;
+  width: 100%;
+  height: auto;
+  margin: auto;
+  font-family: var(--display);
+}
+.dt-illustration text {
+  letter-spacing: -0.025em;
+}
+.order-slip {
+  transform-origin: 50% 50%;
+  transform: translateY(calc(35px - var(--progress) * 84px))
+    rotate(calc(-8deg + var(--progress) * 12deg)) scale(calc(1 - var(--progress) * 0.72));
+  opacity: clamp(0, 3 - var(--progress) * 3, 1);
+}
+.order-package {
+  transform: translate(72px, calc(130px - 63px * var(--progress)));
+}
+.workspace-progress,
+.workspace-mark {
+  stroke-dasharray: 1;
+  stroke-dashoffset: clamp(0, 1 - var(--progress), 1);
+}
+.workspace-mark.step-0 {
+  stroke-dashoffset: 0;
+}
+.workspace-mark.step-1 {
+  stroke-dashoffset: clamp(0, 2.7 - 6 * var(--progress), 1);
+}
+.workspace-mark.step-2 {
+  stroke-dashoffset: clamp(0, 5.3 - 6 * var(--progress), 1);
+}
+.workspace-cursor {
+  transform: translate(
+    calc(375px - var(--progress) * 225px),
+    calc(210px + var(--progress) * 166px)
+  );
+}
+.dt-exhibit .dt-diagram {
+  box-shadow: 0 9px 0 #10100f;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+  border-radius: 12px;
+  transform: rotate(calc(4deg - var(--progress) * 4deg));
+}
+@media (max-width: 880px), (max-aspect-ratio: 9/10) {
+  .dt-exhibit .dt-illustration {
+    max-height: 41svh;
+  }
+}
+@media (min-width: 881px) and (min-aspect-ratio: 9/10) {
+  .dt-book .dt-intro.dt-editorial h1 {
+    font-size: min(5.68vw, 12svh, 9rem);
+  }
+  .dt-book .dt-intro.dt-policy h1 {
+    font-size: min(5.85vw, 12svh, 9rem);
+  }
+  .dt-poster p {
+    max-width: 9.7em;
+  }
+}
+.dt-feature .fbk-hero {
+  max-width: 68svh;
+  margin: auto;
+}
+.dt-book main .dt-notes-title h2,
+.dt-book main .dt-panel h2 {
+  overflow-wrap: break-word;
+}
+.dt-questions summary {
+  cursor: pointer;
+}
+.dt-book main .dt-end h2 {
+  max-width: min(13ch, 100%);
+}

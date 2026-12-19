@@ -1,0 +1,908 @@
+/* One stage, four art directions. All navigation stays in document order. */
+.expertise {
+  position: relative;
+  background: #0b0b0b;
+  isolation: isolate;
+}
+.services-pin {
+  position: relative;
+  min-height: 100svh;
+  isolation: isolate;
+  overflow: clip;
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .expertise.pinned {
+    height: calc(100svh + var(--service-count) * 90svh);
+  }
+  .pinned .services-pin {
+    position: sticky;
+    top: 0;
+  }
+}
+.chapter {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: clip;
+}
+.chapter[inert] {
+  opacity: 0;
+  pointer-events: none;
+}
+.chapter h3 {
+  font-weight: 605;
+  line-height: 0.9;
+  letter-spacing: -0.046em;
+}
+.chapter h3 span {
+  color: var(--sun);
+}
+.chapter p {
+  font-size: clamp(1.04rem, min(1.53vw, 3svh), 2.65rem);
+  line-height: 1.31;
+  letter-spacing: -0.026em;
+  font-weight: 480;
+  text-wrap: pretty;
+}
+.chapter .primary {
+  background: var(--sun);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.chapter .primary:hover {
+  background: white;
+}
+.chapter .primary:focus-visible {
+  outline-color: white;
+}
+.caption-block .primary {
+  margin-top: clamp(19px, 3.4svh, 76px);
+}
+.chapter img {
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.index-head {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  top: clamp(19px, 4.3svh, 100px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 8;
+  transition:
+    color 0.32s,
+    top 0.44s var(--ease);
+}
+.mast.solid:not(.away) + main .index-head {
+  top: max(78px, 5.6svh);
+}
+.index-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.78em;
+  font-size: clamp(1.04rem, 1.3vw, 1.95rem);
+  font-weight: 555;
+  letter-spacing: -0.03em;
+}
+.index-head h2:before {
+  content: "";
+  width: 0.87em;
+  aspect-ratio: 1;
+  background: var(--sun);
+  border-radius: 50%;
+}
+.service-index {
+  display: flex;
+  gap: clamp(1.5em, 2.5vw, 5em);
+  align-items: center;
+}
+.service-index button {
+  position: relative;
+  min-height: 44px;
+  font-size: clamp(0.94rem, 1.13vw, 1.65rem);
+  font-weight: 550;
+  letter-spacing: -0.024em;
+}
+.service-index button:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 0.91em);
+  height: 2px;
+  transform: scaleX(0);
+  background: var(--sun);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+.service-index [aria-selected="true"]:after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .service-index button:not([aria-selected="true"]):hover:after {
+    transform: scaleX(0.35);
+  }
+}
+[data-chapter="web"] .index-head,
+[data-chapter="growth"] .index-head {
+  color: var(--ink);
+}
+[data-chapter="web"] .index-head h2:before,
+[data-chapter="web"] .service-index button:after,
+[data-chapter="growth"] .service-index button:after {
+  background: var(--ink);
+}
+/* Web & mobile — the phone breaks the headline's baseline. */
+.handset {
+  background: #fdbb01;
+  color: var(--ink);
+}
+.handset h3 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(96px, 14.9svh);
+  text-align: center;
+  font-size: min(15.4vw, 30svh);
+  letter-spacing: -0.054em;
+  font-weight: 645;
+  white-space: nowrap;
+}
+.handset .caption-block {
+  position: absolute;
+  left: var(--edge);
+  bottom: 10svh;
+  width: min(25vw, 25em);
+}
+.handset p {
+  font-size: clamp(1.1rem, min(1.8vw, 3.36svh), 3.45rem);
+  line-height: 1.18;
+  font-weight: 525;
+  letter-spacing: -0.036em;
+}
+.handset p a {
+  text-decoration: underline;
+  text-underline-offset: 0.13em;
+  text-decoration-thickness: 0.055em;
+}
+.handset p a:hover {
+  text-decoration-thickness: 0.095em;
+}
+.handset .primary,
+.optics-room .primary {
+  background: var(--ink);
+  color: white;
+}
+.handset .primary:hover {
+  background: white;
+  color: var(--ink);
+}
+.handset .primary:focus-visible,
+.optics-room .primary:focus-visible {
+  outline-color: var(--ink);
+}
+.phone-demo {
+  position: absolute;
+  left: 52.6%;
+  bottom: max(-5.7svh, -4.55vw);
+  translate: -50% 0;
+  aspect-ratio: 1;
+  width: min(70svh, 56vw);
+  transform-origin: 65% 100%;
+}
+.phone-photo,
+.phone-photo svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.phone-photo svg {
+  pointer-events: none;
+}
+.phone-photo img {
+  mask-image: linear-gradient(to right, transparent, #000 12% 99.85%, transparent);
+}
+.phone-demo:focus-visible {
+  outline-offset: -5px;
+}
+.phone-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.circle-demo {
+  position: absolute;
+  width: min(11.5vw, 19svh);
+  aspect-ratio: 1;
+  right: 7.1vw;
+  bottom: 11svh;
+  display: grid;
+  place-items: center;
+}
+.circle-demo svg {
+  position: absolute;
+  inset: 0;
+  fill: currentColor;
+  font-size: 13.6px;
+  letter-spacing: 0.055em;
+  font-weight: 640;
+}
+.circle-demo span {
+  border: 1.7px solid currentColor;
+  border-radius: 50%;
+  width: 59%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.25s,
+    transform 0.44s var(--ease);
+}
+.circle-demo span:after {
+  content: "";
+  width: 29%;
+  aspect-ratio: 0.95;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  background: currentColor;
+  margin-left: 7%;
+}
+.circle-demo:hover span {
+  background: var(--ink);
+  transform: scale(1.1);
+}
+.circle-demo:hover span:after {
+  background: var(--sun);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .in-view .handset:not([inert]) .phone-mark {
+    animation: phone-intro 0.85s var(--ease) both;
+  }
+  .in-view .handset:not([inert]) .circle-demo svg {
+    animation: revolve 17s linear infinite;
+  }
+  @keyframes phone-intro {
+    from {
+      opacity: 0.6;
+      scale: 0.84;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes revolve {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+/* Automation — industrial arm, opposite alignment and illuminated process. */
+.robotics {
+  background: #000;
+}
+.arm {
+  position: absolute;
+  top: -4.7svh;
+  left: 0;
+  width: min(54vw, 91svh);
+  height: auto;
+  transform-origin: 10% 10%;
+}
+.robotics:after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 20%;
+  background: linear-gradient(#000b, transparent);
+  pointer-events: none;
+}
+.ai-line {
+  position: absolute;
+  z-index: 1;
+  left: 51.7%;
+  top: 52%;
+  translate: 0 -50%;
+  right: var(--edge);
+}
+.ai-line h3 {
+  font-size: min(8vw, 14svh);
+}
+.ai-line h3 span {
+  display: block;
+  font-size: 1.72em;
+  letter-spacing: -0.035em;
+  margin: 0 0 0.06em -0.037em;
+  line-height: 0.87;
+}
+.ai-line .caption-block {
+  margin-top: 4.65svh;
+  max-width: min(33vw, 45em);
+}
+.ai-line p {
+  color: #ddd;
+}
+.workflow {
+  position: absolute;
+  bottom: 6.8svh;
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-size: clamp(0.94rem, 1.15vw, 1.8rem);
+  letter-spacing: -0.02em;
+}
+.workflow i {
+  width: 4.74vw;
+  height: 1px;
+  background: #41413e;
+  position: relative;
+}
+.workflow i:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sun);
+  transform-origin: left;
+}
+.workflow span:last-child {
+  color: var(--sun);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .in-view .robotics:not([inert]) .workflow span {
+    animation: label-in 0.46s 0.45s both;
+  }
+  .in-view .robotics:not([inert]) .workflow span:nth-child(3) {
+    animation-delay: 1.07s;
+  }
+  .in-view .robotics:not([inert]) .workflow span:nth-child(5) {
+    animation-delay: 1.68s;
+  }
+  .in-view .robotics:not([inert]) .workflow i:after {
+    animation: connect 0.56s 0.76s var(--ease) both;
+  }
+  .in-view .robotics:not([inert]) .workflow i:nth-child(4):after {
+    animation-delay: 1.36s;
+  }
+  @keyframes label-in {
+    from {
+      opacity: 0.36;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes connect {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+/* SEO & digital growth — the lens is the final letter. */
+.optics-room {
+  background: #f7f7f4;
+  color: var(--ink);
+}
+.optics-room h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 43.5%;
+  left: 50%;
+  translate: -50% -50%;
+  font-size: min(36.3vw, 65svh);
+  line-height: 0.74;
+  font-weight: 670;
+  letter-spacing: -0.061em;
+  mix-blend-mode: multiply;
+}
+.optics-room h3 span {
+  color: var(--ink);
+  margin-left: -0.04em;
+  display: block;
+  transform: translateY(-0.009em);
+}
+.optic {
+  clip-path: circle(49.4% at 49.76% 50.12%);
+  width: 0.772em;
+  height: 0.772em;
+  margin: 0 0 0 0.052em;
+  transform-origin: 49.76% 50.12%;
+}
+.search-baseline {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 7.5svh;
+  border-top: 1px solid #16161675;
+  padding-top: 4svh;
+  display: flex;
+  gap: 3.4vw;
+  align-items: center;
+  justify-content: space-between;
+}
+.search-baseline h4 {
+  font-size: min(3.21vw, 5.8svh);
+  letter-spacing: -0.045em;
+  line-height: 1.01;
+}
+.search-baseline p {
+  max-width: 25em;
+  width: 35vw;
+}
+.search-baseline .primary:hover {
+  background: var(--sun);
+  color: var(--ink);
+}
+/* Cybersecurity */
+.safeguard {
+  background: #030303;
+}
+.gaze {
+  position: absolute;
+  inset: -5% 0 5%;
+  pointer-events: none;
+}
+.gaze img {
+  object-position: 50% 41%;
+  mask-image: linear-gradient(black 63%, transparent 95%);
+}
+.safeguard:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#0008, transparent 26%, transparent 49%, #0007 70%, #030303 95%);
+}
+.secure-bottom {
+  position: absolute;
+  z-index: 1;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 6svh;
+  text-align: center;
+}
+.secure-bottom h3 {
+  font-size: min(12.2vw, 20.6svh);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.secure-bottom p {
+  max-width: 33em;
+  margin: 3svh auto;
+}
+/* Small laptops, tablets and portrait screens */
+@media (min-aspect-ratio: 21/10) {
+  .handset h3 {
+    top: 15.6svh;
+  }
+  .handset .caption-block {
+    width: min(23vw, 48svh);
+  }
+  .chapter .primary {
+    min-height: clamp(43px, 7.6svh, 90px);
+    font-size: clamp(0.91rem, 2.3svh, 1.5rem);
+  }
+  .ai-line h3 {
+    font-size: 13svh;
+  }
+  .arm {
+    width: 96svh;
+    left: 9vw;
+    mask-image: linear-gradient(90deg, transparent, #000 18%);
+  }
+}
+@media (max-aspect-ratio: 14/10) and (min-aspect-ratio: 1/1) {
+  .handset h3 {
+    top: 19svh;
+  }
+  .handset .caption-block {
+    bottom: 15svh;
+    width: 27vw;
+  }
+  .phone-demo {
+    width: 59vw;
+    left: 54%;
+    bottom: -5vw;
+  }
+  .circle-demo {
+    right: 5.3vw;
+    bottom: 23svh;
+    width: 14vw;
+  }
+  .ai-line {
+    left: 50%;
+    top: 53%;
+  }
+  .arm {
+    width: 55vw;
+    top: 10%;
+    mask-image: linear-gradient(transparent, black 18%);
+  }
+  .ai-line .caption-block {
+    max-width: none;
+  }
+  .optics-room h3 {
+    font-size: 39vw;
+  }
+  .workflow {
+    bottom: 15%;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 719px) and (orientation: portrait) {
+  .index-head {
+    top: max(12px, 3svh);
+  }
+  .index-head h2 {
+    font-size: clamp(0.93rem, 2.28vw, 1.35rem);
+    gap: 0.52em;
+  }
+  .index-head h2:before {
+    height: 0.7em;
+    width: 0.7em;
+  }
+  .service-index {
+    gap: clamp(11px, 3vw, 2.2rem);
+  }
+  .service-index button {
+    font-size: clamp(0.9rem, 2.14vw, 1.28rem);
+    min-height: 44px;
+  }
+  .chapter p {
+    font-size: clamp(1.03rem, 2.58vw, 1.53rem);
+    line-height: 1.34;
+    max-width: 27em;
+  }
+  .caption-block .primary {
+    margin-top: clamp(18px, 2.65svh, 48px);
+  }
+  .chapter .primary {
+    font-size: clamp(0.94rem, 2.24vw, 1.36rem);
+    min-height: clamp(44px, 5.6svh, 67px);
+  }
+  .handset h3 {
+    font-size: 15vw;
+    top: max(95px, 13svh);
+    line-height: 1;
+  }
+  .handset .caption-block {
+    left: var(--edge);
+    top: calc(max(95px, 13svh) + 15vw + 2.3svh);
+    bottom: auto;
+    width: 86vw;
+  }
+  .handset p {
+    font-size: clamp(1.08rem, 3.35vw, 2rem);
+    line-height: 1.23;
+    max-width: 22em;
+  }
+  .phone-demo {
+    width: min(58svh, 122vw);
+    left: 68%;
+    bottom: -1px;
+  }
+  .circle-demo {
+    left: var(--edge);
+    bottom: 15.6svh;
+    width: min(22vw, 13svh);
+  }
+  .arm {
+    top: -0.8svh;
+    left: -7vw;
+    width: min(58svh, 119vw);
+  }
+  .ai-line {
+    top: auto;
+    bottom: 14.3svh;
+    left: var(--edge);
+    translate: none;
+  }
+  .ai-line h3 {
+    font-size: min(12.7vw, 8.7svh);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .ai-line h3 span {
+    display: inline;
+    font-size: 1em;
+    margin: 0;
+    letter-spacing: -0.028em;
+  }
+  .ai-line .caption-block {
+    margin-top: 2.4svh;
+    max-width: none;
+  }
+  .workflow {
+    bottom: 5svh;
+    font-size: clamp(0.92rem, 2.2vw, 1.24rem);
+    gap: 0.77em;
+    left: var(--edge);
+    right: var(--edge);
+  }
+  .workflow i {
+    width: auto;
+    flex: 1;
+  }
+  .optics-room h3 {
+    top: 33%;
+    font-size: 44vw;
+  }
+  .search-baseline {
+    display: block;
+    top: 54%;
+    bottom: auto;
+    padding-top: 4svh;
+  }
+  .search-baseline h4 {
+    font-size: min(11.2vw, 7.15svh);
+    line-height: 0.98;
+  }
+  .search-baseline p {
+    width: auto;
+    margin: 2.5svh 0 3.3svh;
+  }
+  .gaze {
+    inset: 0 0 23%;
+  }
+  .gaze img {
+    object-position: 25% 41%;
+  }
+  .secure-bottom {
+    bottom: 8svh;
+  }
+  .secure-bottom h3 {
+    font-size: 13.24vw;
+  }
+  .secure-bottom p {
+    margin-block: 3svh 3.6svh;
+  }
+  .robotics:after {
+    height: 17%;
+  }
+}
+@media (min-aspect-ratio: 2/3) and (max-aspect-ratio: 1/1) {
+  .handset h3 {
+    font-size: 13.6vw;
+    top: 12svh;
+  }
+  .handset .caption-block {
+    top: 33%;
+    width: 60vw;
+  }
+  .phone-demo {
+    left: 70%;
+    width: 54svh;
+  }
+  .handset p {
+    font-size: min(3.2vw, 2.45svh);
+  }
+  .circle-demo {
+    bottom: 13svh;
+  }
+  .optics-room h3 {
+    font-size: min(44vw, 42svh);
+  }
+  .gaze {
+    inset: 0 0 27%;
+  }
+  .gaze img {
+    object-position: center;
+  }
+  .arm {
+    width: 59svh;
+  }
+  .ai-line .caption-block {
+    max-width: 39em;
+  }
+}
+@media (max-width: 480px) {
+  .service-index {
+    gap: 3vw;
+  }
+  .index-head h2 {
+    font-size: 0.91rem;
+  }
+  .index-head h2:before {
+    display: none;
+  }
+  .service-index button {
+    font-size: 0.875rem;
+  }
+  .index-head {
+    left: 4.6vw;
+    right: 4.6vw;
+  }
+}
+@media (max-width: 365px) {
+  .service-index {
+    gap: 2.65vw;
+  }
+  .index-head h2 {
+    font-size: 0.875rem;
+  }
+  .service-index button {
+    font-size: 0.84rem;
+  }
+}
+@media (orientation: portrait) and (max-height: 725px) {
+  .index-head {
+    top: 10px;
+  }
+  .handset h3 {
+    top: 12svh;
+  }
+  .handset .caption-block {
+    top: calc(14svh + 15vw);
+  }
+  .phone-demo {
+    width: 54svh;
+    left: 68%;
+  }
+  .arm {
+    width: 56svh;
+    left: 0;
+  }
+  .ai-line {
+    bottom: 13.5svh;
+  }
+  .chapter p {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .secure-bottom {
+    bottom: 6svh;
+  }
+  .search-baseline {
+    top: 51%;
+  }
+}
+@media (orientation: landscape) and (max-height: 590px) {
+  .index-head {
+    top: 5px;
+  }
+  .index-head h2 {
+    font-size: 1rem;
+  }
+  .service-index {
+    gap: 2.6vw;
+  }
+  .chapter p {
+    font-size: 1rem;
+    line-height: 1.19;
+  }
+  .chapter .primary {
+    min-height: 41px;
+    font-size: 0.915rem;
+  }
+  .handset .caption-block {
+    width: 31vw;
+    bottom: 7svh;
+  }
+  .handset h3 {
+    top: 16svh;
+    font-size: 22svh;
+  }
+  .phone-demo {
+    width: 65svh;
+    bottom: -5.4svh;
+  }
+  .caption-block .primary {
+    margin-top: 3.15svh;
+  }
+  .ai-line h3 {
+    font-size: 10svh;
+  }
+  .ai-line h3 span {
+    display: inline;
+    font-size: 1em;
+  }
+  .ai-line .caption-block {
+    margin-top: 4svh;
+    max-width: 100%;
+  }
+  .arm {
+    width: 82svh;
+    top: -6svh;
+  }
+  .optics-room h3 {
+    top: 38%;
+    font-size: 55svh;
+  }
+  .search-baseline {
+    bottom: 5svh;
+    gap: 2vw;
+  }
+  .search-baseline h4 {
+    font-size: 3.1vw;
+  }
+  .search-baseline p {
+    width: 39vw;
+  }
+  .secure-bottom h3 {
+    font-size: 15.5svh;
+  }
+  .secure-bottom p {
+    max-width: 38em;
+    margin: 2svh auto;
+  }
+  .secure-bottom {
+    bottom: 4.6svh;
+  }
+}
+/* Clear space around the transparent contour where the glove crosses type. */
+.phone-photo {
+  clip-path: polygon(
+    23.1% 13%,
+    23.6% 10%,
+    25.3% 8%,
+    28% 7%,
+    54.7% 3.7%,
+    58% 4.5%,
+    61.5% 7.4%,
+    63.7% 24%,
+    68% 23.2%,
+    72% 27%,
+    76% 33%,
+    80% 41%,
+    85% 53%,
+    89% 70%,
+    93% 84%,
+    100% 93%,
+    100% 100%,
+    0 100%,
+    0 45%,
+    17% 41%,
+    19% 35%,
+    26% 33%
+  );
+}
+.studio {
+  position: relative;
+  z-index: 1;
+}
+@media (min-aspect-ratio: 1/1) {
+  .mast.solid:not(.away) + main .handset h3 {
+    top: max(126px, 15.2svh);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .mast.solid:not(.away) + main .index-head {
+    top: 66px;
+  }
+  .mast.solid:not(.away) + main .handset h3,
+  .mast.solid:not(.away) + main .handset .caption-block {
+    margin-top: max(0px, 114px - max(95px, 13svh));
+  }
+}
+@media (orientation: portrait) and (max-height: 725px) {
+  .mast.solid:not(.away) + main .handset h3,
+  .mast.solid:not(.away) + main .handset .caption-block {
+    margin-top: max(0px, 110px - 12svh);
+  }
+  .mast.solid:not(.away) + main .phone-demo {
+    bottom: -3svh;
+  }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  .mast.solid:not(.away) + main .index-head {
+    top: 70px;
+  }
+  .mast.solid:not(.away) + main .handset h3 {
+    font-size: 18svh;
+    top: 115px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .handset h3,
+  .handset .caption-block {
+    transition:
+      margin-top 0.44s var(--ease),
+      top 0.45s var(--ease);
+  }
+}

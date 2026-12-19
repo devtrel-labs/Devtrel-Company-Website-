@@ -1,0 +1,71 @@
+.ab-more {
+  margin-top: 1.6em;
+}
+.dt-notes-title .dt-copy {
+  max-width: 30ch;
+}
+.ab-team {
+  padding: var(--space) var(--gutter);
+  background: var(--paper);
+  border-top: 1px solid #10100f36;
+}
+.ab-team-head {
+  margin-bottom: clamp(36px, 4.5vw, 100px);
+}
+.ab-team ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: clamp(28px, 3.4vw, 72px);
+}
+.ab-team li {
+  border-top: 1px solid #10100f55;
+  padding-top: clamp(18px, 1.8vw, 40px);
+  transform: translateY(calc((1 - var(--reveal)) * 3rem));
+  opacity: calc(0.14 + var(--reveal) * 0.86);
+}
+.ab-team img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--sun);
+  margin-bottom: 1.2em;
+}
+.dt-book main .ab-team h3 {
+  font-size: clamp(1.6rem, 2.3vw, 3.6rem);
+}
+.ab-role {
+  margin: 0.45em 0 1em;
+  font-weight: 570;
+  color: var(--accent-text);
+}
+.ab-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.3em;
+  margin-top: 1.2em;
+}
+.ab-links a {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-team li {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.ab-team ul {
+  padding: 0;
+  margin: 0;
+}

@@ -1,0 +1,173 @@
+/* Build, Protect, Grow — three plates in the same light, read left to right. */
+.pillars {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+  padding: clamp(86px, 9vw, 235px) var(--edge) clamp(72px, 7vw, 190px);
+}
+.pillars-head {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 4.5%;
+}
+.pillars-head h2 {
+  align-self: start;
+  margin-top: 0.52em;
+  display: flex;
+  align-items: center;
+  gap: 0.76em;
+  font: 545 clamp(1.08rem, 1.3vw, 1.8rem)/1.12 var(--copy);
+  letter-spacing: -0.032em;
+}
+.pillars-head h2:before {
+  content: "";
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: var(--sun);
+}
+.pillars-head p {
+  font: 670 clamp(4rem, 7.64vw, 13rem)/0.96 var(--display);
+  font-stretch: 97%;
+  letter-spacing: -0.012em;
+}
+.pillars-head p span {
+  color: var(--sun);
+}
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 2.6vw, 70px);
+  margin-top: clamp(48px, 6vw, 150px);
+}
+.pillar {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #10100f55;
+  padding-top: clamp(16px, 1.5vw, 36px);
+}
+.pillar figure {
+  aspect-ratio: 1;
+  overflow: hidden;
+  margin-bottom: clamp(20px, 2vw, 48px);
+  background: var(--sun);
+}
+.pillar img {
+  transition: transform 0.9s var(--ease);
+}
+.pillar:hover img {
+  transform: scale(1.045);
+}
+.pillar small {
+  font: 560 clamp(0.85rem, 0.95vw, 1.25rem)/1 var(--copy);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: #565650;
+}
+.pillar h3 {
+  font: 675 clamp(2.6rem, 4.6vw, 8.2rem)/0.92 var(--display);
+  font-stretch: 95%;
+  letter-spacing: -0.02em;
+  margin: 0.22em 0 0.32em -0.03em;
+}
+.pillar p {
+  font-size: clamp(1.05rem, 1.36vw, 2.05rem);
+  line-height: 1.45;
+  letter-spacing: -0.024em;
+  max-width: 30ch;
+  color: #2c2c29;
+  text-wrap: pretty;
+}
+.pillar ul {
+  list-style: none;
+  padding: 0;
+  margin: auto 0 0;
+  padding-top: clamp(22px, 2.4vw, 56px);
+}
+.pillar li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  min-height: 44px;
+  padding: 0.72em 0;
+  border-top: 1px solid #10100f33;
+  font: 600 clamp(1.02rem, 1.25vw, 1.85rem)/1.2 var(--display);
+  letter-spacing: -0.024em;
+}
+.pillar li:last-child a {
+  border-bottom: 1px solid #10100f33;
+}
+.pillar li svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  transition: transform 0.45s var(--ease);
+}
+.pillar li a:hover svg {
+  transform: translateX(0.25em);
+}
+.pillar li a:hover {
+  color: var(--accent-text);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pillar {
+      animation: pillar-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .pillar:nth-child(2) {
+      animation-range: entry 8% entry 78%;
+    }
+    .pillar:nth-child(3) {
+      animation-range: entry 16% entry 86%;
+    }
+    @keyframes pillar-rise {
+      from {
+        opacity: 0.15;
+        transform: translateY(9svh);
+      }
+    }
+  }
+}
+@media (max-width: 1020px) and (min-width: 761px) {
+  .pillars-grid {
+    gap: 18px;
+  }
+  .pillar h3 {
+    font-size: 4.9vw;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .pillars {
+    padding: 78px var(--edge) 64px;
+  }
+  .pillars-head {
+    display: block;
+  }
+  .pillars-head h2 {
+    margin: 0 0 2.2rem;
+  }
+  .pillars-head p {
+    font-size: clamp(3.2rem, 12.5vw, 6.8rem);
+  }
+  .pillars-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    margin-top: 48px;
+  }
+  .pillar figure {
+    aspect-ratio: 4 / 3;
+  }
+  .pillar h3 {
+    font-size: clamp(2.6rem, 11vw, 4.6rem);
+  }
+  .pillar p {
+    font-size: clamp(1.02rem, 4.2vw, 1.3rem);
+    max-width: 40ch;
+  }
+  .pillar li a {
+    font-size: clamp(1rem, 4.3vw, 1.3rem);
+  }
+}

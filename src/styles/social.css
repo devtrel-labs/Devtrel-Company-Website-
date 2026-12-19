@@ -1,0 +1,44 @@
+/* Keep every service within reach without scrolling the tab list sideways. */
+.service-short {
+  display: none;
+}
+@media (max-width: 900px) {
+  .service-long {
+    display: none;
+  }
+  .service-short {
+    display: inline;
+  }
+  .service-index {
+    gap: 2.7vw;
+  }
+}
+@media (max-width: 620px) {
+  .index-head h2 {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    white-space: nowrap;
+  }
+  .service-index {
+    width: 100%;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .service-index button {
+    min-width: 24px;
+    font-size: clamp(0.8rem, 3.58vw, 0.96rem);
+    letter-spacing: -0.04em;
+  }
+}
+@media (max-width: 350px) {
+  .index-head {
+    left: 3vw;
+    right: 3vw;
+  }
+  .service-index button {
+    font-size: 3.92vw;
+  }
+}

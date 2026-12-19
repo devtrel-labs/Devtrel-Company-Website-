@@ -1,0 +1,237 @@
+/* Ways to start */
+.ct-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(14px, 1.6vw, 34px);
+  padding: var(--space) var(--gutter) 0;
+  background: var(--paper);
+}
+.ct-options a {
+  display: grid;
+  align-content: start;
+  gap: 0.7em;
+  border-top: 1.5px solid var(--ink);
+  padding: clamp(18px, 1.8vw, 40px) 0;
+  transform: translateY(calc((1 - var(--reveal)) * 3rem));
+  opacity: calc(0.14 + var(--reveal) * 0.86);
+}
+.ct-options a > span:first-child {
+  font: 570 clamp(0.9rem, 1vw, 1.4rem) var(--mono);
+  color: var(--accent-text);
+}
+.ct-options strong {
+  font: 650 clamp(1.6rem, 2.4vw, 3.8rem) / 1 var(--display);
+  letter-spacing: -0.025em;
+  transition: transform 0.5s var(--ease);
+}
+.ct-options a:hover strong {
+  transform: translateX(0.5vw);
+}
+
+/* Booking picker */
+.ct-book {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  gap: 6vw;
+  align-items: start;
+  padding: var(--space) var(--gutter);
+  background: var(--paper);
+}
+.ct-book-head {
+  position: sticky;
+  top: calc(var(--nav) + 34px);
+}
+.ct-book-head .dt-copy {
+  margin: 1em 0 1.6em;
+}
+.ct-picker {
+  background: var(--sun);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: clamp(20px, 2.6vw, 52px);
+  display: grid;
+  gap: clamp(20px, 2vw, 36px);
+  min-height: 300px;
+  align-content: start;
+}
+.ct-zone,
+.ct-wait,
+.ct-hint {
+  font-size: clamp(0.95rem, 1.05vw, 1.35rem);
+}
+.ct-picker legend {
+  font-size: clamp(0.95rem, 1.05vw, 1.3rem);
+  font-weight: 600;
+}
+.ct-picker .choices span {
+  background: #fff8;
+  border-color: #10100f40;
+  font-size: clamp(0.9rem, 0.95vw, 1.2rem);
+  min-height: 44px;
+}
+.ct-picker .choices input:checked + span {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sun);
+}
+.ct-times {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+.ct-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  border-top: 1px solid #10100f40;
+  padding-top: clamp(16px, 1.6vw, 30px);
+}
+.ct-chosen p {
+  display: grid;
+  gap: 0.2em;
+}
+.ct-chosen small {
+  font-size: 0.85rem;
+  font-weight: 560;
+}
+.ct-chosen strong {
+  font: 640 clamp(1.15rem, 1.5vw, 2.1rem) / 1.15 var(--display);
+  letter-spacing: -0.015em;
+}
+.ct-picker .primary:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Direct channels */
+.ct-channels {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  gap: 6vw;
+  padding: var(--space) var(--gutter);
+  background: var(--ink);
+  color: var(--paper);
+}
+.ct-channels .dt-label {
+  color: var(--sun);
+}
+.ct-channels ul {
+  list-style: none;
+}
+.ct-channels li {
+  display: grid;
+  grid-template-columns: minmax(110px, 22fr) minmax(0, 78fr);
+  gap: 1.5em;
+  align-items: baseline;
+  border-top: 1px solid #fff4;
+  padding: clamp(16px, 1.7vw, 36px) 0;
+  font-size: clamp(1rem, 1.17vw, 1.65rem);
+}
+.ct-channels li:last-child {
+  border-bottom: 1px solid #fff4;
+}
+.ct-channels li a {
+  font: 630 clamp(1.3rem, 2vw, 3.2rem) / 1.1 var(--display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.ct-channels li a:hover {
+  color: var(--sun);
+}
+
+/* Time zone coverage */
+.ct-hours {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  gap: 6vw;
+  align-items: start;
+  padding: var(--space) var(--gutter);
+  background: var(--paper);
+  border-top: 1px solid #10100f36;
+}
+.ct-hours-head .dt-copy {
+  margin-top: 1em;
+}
+.ct-table {
+  overflow-x: auto;
+}
+.ct-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(0.98rem, 1.1vw, 1.5rem);
+}
+.ct-table :is(th, td) {
+  text-align: left;
+  padding: 0.95em 1em 0.95em 0;
+  border-bottom: 1px solid #10100f30;
+  vertical-align: top;
+}
+.ct-table thead th {
+  font-size: 0.85em;
+  font-weight: 560;
+  color: #575752;
+  border-bottom-color: var(--ink);
+}
+.ct-table tbody th {
+  font-weight: 620;
+}
+.ct-table tbody th small {
+  display: block;
+  font-weight: 430;
+  color: #6b6b66;
+  margin-top: 0.15em;
+}
+.ct-table td {
+  white-space: nowrap;
+}
+.ct-mine {
+  background: #ffca0a40;
+}
+.ct-mine th {
+  padding-left: 0.6em;
+}
+
+@media (max-width: 880px), (max-aspect-ratio: 9/10) {
+  .ct-book,
+  .ct-channels,
+  .ct-hours {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 60px);
+  }
+  .ct-book-head {
+    position: static;
+  }
+  .ct-channels li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35em;
+  }
+}
+@media (max-width: 540px) {
+  .ct-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .ct-days span {
+    padding-inline: 0.9em 0.5em;
+  }
+  .ct-times {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ct-chosen .primary {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-options a {
+    transform: none;
+    opacity: 1;
+  }
+  .ct-options a:hover strong {
+    transform: none;
+  }
+}
+
+.ct-channels ul {
+  padding: 0;
+  margin: 0;
+}

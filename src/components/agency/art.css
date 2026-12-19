@@ -1,0 +1,108 @@
+.ms-art {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  --t: var(--p, 0);
+  --begin: clamp(0, var(--t) * 2, 1);
+  --end: clamp(0, var(--t) * 2 - 1, 1);
+  --rev: calc(1 - var(--t));
+  position: relative;
+}
+.ms-art svg {
+  position: absolute;
+  display: block;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  width: min(190.476cqh, 172cqw);
+  height: auto;
+  overflow: visible;
+}
+.ms-art .ms-letter {
+  font-family: var(--head);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.ms-art .ms-mono {
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.ms-art g {
+  transform-origin: 400px 210px;
+}
+.ms-art .ms-envelope {
+  transform: translateY(calc(256px * var(--t)));
+}
+.ms-art .ms-flap {
+  transform-origin: 400px 164px;
+  transform: scaleY(calc(1 - 1.9 * var(--begin)));
+}
+.ms-art .ms-sheet {
+  transform: translateY(calc(91px * var(--rev))) rotate(calc(-6deg * var(--rev)));
+}
+.ms-art .ms-tick {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--t) - var(--start) - 0.18) * 4, 1));
+}
+.ms-art .ms-receipt {
+  opacity: var(--end);
+}
+.ms-art .ms-left {
+  transform: translateX(calc(-470px * var(--t))) rotate(calc(-8deg - 14deg * var(--t)));
+}
+.ms-art .ms-right {
+  transform: translateX(calc(470px * var(--t))) rotate(calc(7deg + 17deg * var(--t)));
+}
+.ms-art .ms-mainwin {
+  transform: scale(calc(0.72 + 0.38 * var(--t))) rotate(calc(-4deg * var(--rev)));
+}
+.ms-art .ms-block {
+  transform: translateX(calc(68px * var(--rev)));
+}
+.ms-art .ms-city {
+  transform: scale(calc(1 + 0.14 * var(--rev))) rotate(calc(-5deg * var(--rev)));
+}
+.ms-art .ms-track {
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--rev);
+}
+.ms-art .ms-dot {
+  stroke-dasharray: 0.0001 1.1;
+  stroke-dashoffset: calc(-0.999 * var(--t));
+}
+.ms-art .ms-design {
+  clip-path: inset(0 calc(650px - 500px * var(--t)) 0 0) view-box;
+}
+.ms-art .ms-pencil {
+  clip-path: inset(0 0 0 calc(150px + 500px * var(--t))) view-box;
+}
+.ms-art .ms-edge {
+  transform: translateX(calc(500px * var(--t)));
+}
+.ms-art .ms-form {
+  opacity: calc(1 - var(--begin));
+  transform: translateY(calc(-120px * var(--begin)));
+}
+.ms-art .ms-field {
+  transform: translateY(calc(174px * var(--t))) scale(calc(1 - 0.64 * var(--t)));
+  opacity: clamp(0, 4 - 4 * var(--t), 1);
+}
+.ms-art .ms-lid {
+  transform: translateY(calc(-38px * min(var(--begin), 1 - var(--end))));
+}
+.ms-art .ms-lock {
+  opacity: var(--end);
+  transform: translateY(calc(-20px * var(--end))) scale(calc(0.52 + 0.48 * var(--end)));
+}
+.ms-art .ms-article {
+  opacity: var(--begin);
+  transform: translateY(calc(485px * var(--rev)));
+}
+.ms-art .ms-diagram {
+  transform: translateY(calc(32px * var(--t))) scale(calc(1 - 0.55 * var(--t)))
+    rotate(calc(90deg * var(--rev)));
+}
