@@ -175,14 +175,14 @@ export default function CalBooking({
       cal("ui", {
         theme: "light",
         hideEventTypeDetails: false,
-        cssVarsPerTheme: { light: { "cal-brand": "#10100f", "cal-brand-text": "#ffca0a" } },
+        cssVarsPerTheme: { light: calcom.brand },
       });
     }
     const { draft: current } = latest.current;
     setPrefilled(snapshot(current));
     cal("inline", {
       elementOrSelector: el,
-      calLink: calcom.username + "/" + type,
+      calLink: meetingTypes.find((m) => m.slug === type)!.calLink,
       config: prefill(current),
     });
     const timer = setTimeout(() => {

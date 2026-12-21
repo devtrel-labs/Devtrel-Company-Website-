@@ -239,23 +239,23 @@ test(
       await waitFor("window.__calStub?.inline.length === 1", "inline booker");
       const stubState = await evaluate("JSON.parse(JSON.stringify(window.__calStub))");
       assert.deepEqual(stubState.inits[0], ["init", "devtrel", { origin: calOrigin }]);
-      assert.equal(stubState.inline[0].calLink, "devtrel-e2e/discovery-call");
+      assert.equal(stubState.inline[0].calLink, "devtrel-team/discovery-call");
       assert.equal(stubState.ui[0].theme, "light");
       await waitFor("document.querySelector('.ct-cal-frame[data-phase=ready]')", "ready state");
       assert.equal(
         await evaluate("document.querySelectorAll('input[name=meeting-type]').length"),
-        4,
+        3,
       );
       assert.match(await text(".ct-type-purpose"), /30 minutes · Free/);
       assert.equal(await evaluate("!!document.querySelector('.ct-picker')"), false);
     });
 
     await t.test("switching meeting type reloads the booker for that event type", async () => {
-      await evaluate("document.querySelector('input[value=technical-consultation]').click()");
+      await evaluate("document.querySelector('input[value=technical-meeting]').click()");
       await waitFor("window.__calStub.inline.length === 2", "second booker");
       assert.equal(
         await evaluate("window.__calStub.inline[1].calLink"),
-        "devtrel-e2e/technical-consultation",
+        "devtrel-team/technical-meeting",
       );
       assert.equal(await evaluate("document.querySelectorAll('.stub-booker').length"), 1);
     });

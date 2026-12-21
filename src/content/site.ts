@@ -13,8 +13,8 @@ export const site = {
   // TODO: confirm how quickly you reply to new inquiries.
   replyWithin: "one business day" as string,
   studio: {
-    // TODO: set your team's IANA time zone, e.g. "Europe/London" or "Asia/Karachi".
-    timeZone: "UTC" as string,
+    // The team's IANA time zone. Keep it the same as the time zone in Cal.com.
+    timeZone: "America/Chicago" as string,
     // Working days, 1 = Monday … 7 = Sunday.
     days: [1, 2, 3, 4, 5],
     // Consultation hours in the studio time zone (24-hour clock, end is exclusive).

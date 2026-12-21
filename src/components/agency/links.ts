@@ -19,6 +19,7 @@ export const directory: [string, [string, string][]][] = [
   [
     "Connect",
     [
+      ["Book a meeting", "/book-a-meeting"],
       ["Book a consultation", "/contact#book"],
       ["Send a brief", "/contact#brief"],
       ["Privacy", "/privacy"],

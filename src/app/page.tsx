@@ -9,6 +9,7 @@ import Handoff from "@/components/chapters/Handoff";
 import Quality from "@/components/Quality";
 import FAQ from "@/components/chapters/FAQ";
 import Footer from "@/components/Footer";
+import BookingSection from "@/components/booking/BookingSection";
 import ProjectDialogs from "@/components/dialogs/ProjectDialogs";
 import MotionController from "@/components/motion/MotionController";
 import ChapterMotion from "@/components/chapters/ChapterMotion";
@@ -36,6 +37,12 @@ export default function Home() {
         <Handoff />
         <Quality />
         <FAQ />
+        <BookingSection
+          id="book-a-meeting"
+          label="Book a meeting"
+          title="Ready to talk? Pick a time."
+          tone="dark"
+        />
       </main>
       <Footer />
       <Directory />

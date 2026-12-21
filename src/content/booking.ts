@@ -2,8 +2,9 @@
 // Google Calendar conflict checks, Google Meet links, emails, rescheduling and cancellation.
 // The website only embeds the booking page and shows the result.
 //
-// Set NEXT_PUBLIC_CALCOM_USERNAME before building to switch the Contact page from the manual
-// request picker to the live Cal.com booker. These values are public by design: they are the
+// The booking links live in bookingEvents below. The popup buttons always use them. Set
+// NEXT_PUBLIC_CALCOM_USERNAME before building to also switch the Contact page from the manual
+// request picker to the live inline Cal.com booker. These values are public by design: they are the
 // same as the booking page URL. Never put API keys or webhook secrets in NEXT_PUBLIC_ variables.
 
 const value = (v: string | undefined) => (v ?? "").trim();
@@ -24,7 +25,12 @@ export const calcom = {
       : origin.replace("://cal.", "://app.cal.")) + "/embed/embed.js",
   /** How long to wait for the booker before falling back to the manual request picker. */
   loadTimeoutMs: Number(process.env.NEXT_PUBLIC_CALCOM_LOAD_TIMEOUT_MS) || 15000,
+  /** Embed namespace of the inline booker on the Contact page. */
   namespace: "devtrel",
+  /** Embed namespace of the popup buttons, kept apart so their events never reach the inline booker. */
+  popupNamespace: "devtrel-popup",
+  /** Brand colours for the booker, matching the site's --ink and --sun. */
+  brand: { "cal-brand": "#10100f", "cal-brand-text": "#ffca0a" },
   /**
    * Identifiers of the custom booking questions in each Cal.com event type. The brief prefills
    * them so visitors don't type the same details twice. Name, email and Additional notes
@@ -33,43 +39,84 @@ export const calcom = {
   fields: { company: "company", service: "service", budget: "budget", timeline: "timeline" },
 };
 
+export type BookingEvent = {
+  /** Unique id. Matches the event type slug at the end of the URL. */
+  id: string;
+  title: string;
+  description: string;
+  /**
+   * Default length, shown on the page only. Cal.com's event type setting is the source of truth.
+   * Checked against Cal.com's public event types for devtrel-team on 2026-12-20.
+   */
+  minutes: number;
+  /** Other lengths the visitor can choose in Cal.com, if any. */
+  otherMinutes?: readonly number[];
+  /** The exact Cal.com booking page. Change a link here and every button follows. */
+  url: string;
+  /** Button label. */
+  label: string;
+  icon: "discovery" | "project" | "technical";
+  free?: boolean;
+};
+
+export const bookingEvents: readonly BookingEvent[] = [
+  {
+    id: "discovery-call",
+    title: "Free Discovery Call",
+    description:
+      "Tell us about your business, your goals and what you want to build. No commitment, just a focused first conversation.",
+    minutes: 30,
+    otherMinutes: [15, 20],
+    url: "https://cal.com/devtrel-team/discovery-call",
+    label: "Book a Free Discovery Call",
+    icon: "discovery",
+    free: true,
+  },
+  {
+    id: "project-consultation",
+    title: "Project Consultation",
+    description:
+      "Go deeper on a new product or the next stage of an existing one: scope, priorities, budget, timeline and the right way to work together.",
+    minutes: 60,
+    otherMinutes: [30, 120],
+    url: "https://cal.com/devtrel-team/project-consultation",
+    label: "Discuss Your Project",
+    icon: "project",
+  },
+  {
+    id: "technical-meeting",
+    title: "Technical Meeting",
+    description:
+      "Work through architecture, integrations, technical challenges and feasibility with our engineers.",
+    minutes: 60,
+    otherMinutes: [120, 150, 240],
+    url: "https://cal.com/devtrel-team/technical-meeting",
+    label: "Schedule Technical Meeting",
+    icon: "technical",
+  },
+];
+
+/** The Cal.com link for the embed: the URL's path without the leading slash, e.g. "devtrel-team/discovery-call". */
+export const calLinkOf = (url: string) => new URL(url).pathname.replace(/^\/+|\/+$/g, "");
+
+/** The meeting types offered by the inline booker on the Contact page. */
 export type MeetingType = {
-  /** The event type slug in Cal.com, e.g. cal.com/<username>/<slug>. */
   slug: string;
+  calLink: string;
   name: string;
-  /** Shown on the page only. Cal.com's event type setting is the source of truth. */
   minutes: number;
   purpose: string;
   free?: boolean;
 };
 
-export const meetingTypes: readonly MeetingType[] = [
-  {
-    slug: "discovery-call",
-    name: "Free Discovery Call",
-    minutes: 30,
-    purpose: "Tell us about your business and what you want to build.",
-    free: true,
-  },
-  {
-    slug: "technical-consultation",
-    name: "Technical Consultation",
-    minutes: 30,
-    purpose: "Architecture, integrations, development requirements and feasibility.",
-  },
-  {
-    slug: "project-discussion",
-    name: "Project Discussion",
-    minutes: 30,
-    purpose: "Scope, estimated budget, timeline and the right engagement model.",
-  },
-  {
-    slug: "client-meeting",
-    name: "Existing Client Meeting",
-    minutes: 30,
-    purpose: "Progress, feedback and ongoing support for current projects.",
-  },
-];
+export const meetingTypes: readonly MeetingType[] = bookingEvents.map((e) => ({
+  slug: e.id,
+  calLink: calLinkOf(e.url),
+  name: e.title,
+  minutes: e.minutes,
+  purpose: e.description,
+  free: e.free,
+}));
 
 /** Cal.com pages for managing a booking, linked from the confirmation panel. */
 export const manageLinks = (uid: string) => ({

@@ -29,8 +29,12 @@ export default function Header({
           ))}
         </nav>
         <div className="head-actions">
-          <a href={active === "Contact" ? "#book" : "/contact#book"} className="primary">
-            Book a consultation
+          <a
+            href={active === "Book a meeting" ? "#booking" : "/book-a-meeting"}
+            className="primary"
+            aria-current={active === "Book a meeting" ? "page" : undefined}
+          >
+            Book a meeting
           </a>
           <button
             className="burger"
