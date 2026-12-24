@@ -43,7 +43,7 @@ const studioHours = `${hour(studio.start)}–${hour(studio.end)} ${studioShort}`
 function fit(hours: number) {
   if (hours >= 6) return { label: "Full overlap", level: "full" };
   if (hours >= 3) return { label: "Partial overlap", level: "partial" };
-  return { label: "Early or late calls", level: "edge" };
+  return { label: "Early or late meetings", level: "edge" };
 }
 
 /** The call window on a 24-hour local day, split in two when it runs past midnight. */
@@ -96,9 +96,9 @@ export default function Coverage() {
     <section className="ct-hours" id="hours" aria-labelledby="hours-title">
       <div className="ct-hours-head">
         <p className="dt-label">Time zone coverage</p>
-        <h2 id="hours-title">Calls in your working day.</h2>
+        <h2 id="hours-title">Meetings in your working day.</h2>
         <p className="dt-copy">
-          Our team works from {homeCity ?? "the US"} on {studioName}. We take calls{" "}
+          Our team works from {homeCity ?? "the US"} on {studioName}. We take meetings{" "}
           {studio.days.length === 5 ? "Monday to Friday" : "on working days"}, {studioHours}, which
           covers the working day from New York to Los Angeles.
         </p>
@@ -110,10 +110,10 @@ export default function Coverage() {
           <p className="ct-hq-status" data-open={state ? open : undefined}>
             <i aria-hidden="true" />
             {!state
-              ? "Checking call hours…"
+              ? "Checking meeting hours…"
               : open
-                ? `Taking calls until ${clock(state.close, studio.timeZone)} ${studioShort}`
-                : `Next calls ${new Intl.DateTimeFormat("en-US", {
+                ? `Taking meetings until ${clock(state.close, studio.timeZone)} ${studioShort}`
+                : `Next meetings ${new Intl.DateTimeFormat("en-US", {
                     timeZone: studio.timeZone,
                     weekday: "long",
                   }).format(state.open)} at ${clock(state.open, studio.timeZone)} ${studioShort}`}
@@ -126,14 +126,14 @@ export default function Coverage() {
           )}
         </div>
       </div>
-      <div className="ct-table" role="region" aria-label="Call hours by region" tabIndex={0}>
+      <div className="ct-table" role="region" aria-label="Meeting hours by region" tabIndex={0}>
         <table>
           <thead>
             <tr>
               <th scope="col">Region</th>
-              <th scope="col">Local call hours</th>
+              <th scope="col">Local meeting hours</th>
               <th scope="col" className="ct-day-col">
-                <span className="sr-only">Call window in the local day</span>
+                <span className="sr-only">Meeting window in the local day</span>
                 <span className="ct-ticks" aria-hidden="true">
                   <span>12a</span>
                   <span>6a</span>
@@ -210,7 +210,7 @@ export default function Coverage() {
         </table>
         <p className="ct-legend">
           <span>
-            <i className="ct-legend-call" aria-hidden="true" /> Our call hours
+            <i className="ct-legend-call" aria-hidden="true" /> Our meeting hours
           </span>
           <span>
             <i className="ct-legend-day" aria-hidden="true" /> Typical working day (8 AM–7 PM)

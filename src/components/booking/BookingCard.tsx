@@ -74,7 +74,7 @@ export default function BookingCard({
             aria-describedby={titleId}
             onClick={() => onSelect(event.id)}
           >
-            {selected ? "Selected · pick a time below" : "Choose this call"}
+            {selected ? "Selected · pick a time below" : "Choose this meeting"}
           </button>
         ) : (
           <a className="primary bk-button" href={bookingHref({ type: event.id })}>

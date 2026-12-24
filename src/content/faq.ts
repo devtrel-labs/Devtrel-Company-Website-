@@ -3,16 +3,16 @@ import { site } from "./site";
 // Short pre-sales answers for the Contact page.
 export const presales = [
   {
-    q: "What happens on the consultation call?",
-    a: `It’s a ${site.consultation.minutes}-minute video call${site.consultation.free ? " at no cost" : ""}. We ask about the task that slows your team down, what you’ve tried and what a good result looks like. You leave with a suggested first step and what it would involve.`,
+    q: "What happens in the consultation meeting?",
+    a: `It’s a ${site.consultation.minutes}-minute video meeting${site.consultation.free ? " at no cost" : ""}. We ask about the task that slows your team down, what you’ve tried and what a good result looks like. You leave with a suggested first step and what it would involve.`,
   },
   {
     q: "How quickly will you reply?",
-    a: `We reply to briefs within ${site.replyWithin}. If you picked a preferred call time, we confirm it or suggest the closest alternative by email.`,
+    a: `We reply to briefs within ${site.replyWithin}. If you picked a preferred meeting time, we confirm it or suggest the closest alternative by email.`,
   },
   {
     q: "Do you sign an NDA?",
-    a: "Yes. If you’d like one in place before sharing details, mention it in your brief and we’ll send it before the call. Until then, share an example without private customer data.",
+    a: "Yes. If you’d like one in place before sharing details, mention it in your brief and we’ll send it before the meeting. Until then, share an example without private customer data.",
   },
   {
     q: "Has Devtrel completed client work yet?",

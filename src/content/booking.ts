@@ -67,7 +67,7 @@ export type BookingEvent = {
 export const bookingEvents: readonly BookingEvent[] = [
   {
     id: "discovery-call",
-    title: "Free Discovery Call",
+    title: "Free Discovery Meeting",
     description:
       "Tell us about your business, your goals and what you want to build. No commitment, just a focused first conversation.",
     fit: "You’re new to Devtrel or still shaping the idea.",
@@ -75,7 +75,7 @@ export const bookingEvents: readonly BookingEvent[] = [
     minutes: 30,
     otherMinutes: [15, 20],
     url: "https://cal.com/devtrel-team/discovery-call",
-    label: "Book a Free Discovery Call",
+    label: "Book a Free Discovery Meeting",
     icon: "discovery",
     free: true,
   },

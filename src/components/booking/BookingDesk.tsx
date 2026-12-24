@@ -62,8 +62,8 @@ export default function BookingDesk() {
       <BookingSection
         id="booking"
         label="Step 1 of 2"
-        title="Choose your call."
-        copy="Not sure which one? Start with the free discovery call. We’ll suggest a longer session if your project needs one."
+        title="Choose your meeting."
+        copy="Not sure which one? Start with the free discovery meeting. We’ll suggest a longer session if your project needs one."
         selected={type}
         onSelect={choose}
       />
@@ -78,7 +78,7 @@ export default function BookingDesk() {
           <p className="dt-copy">
             {live
               ? "Choose a date and time. Cal.com emails your confirmation and a calendar invite with the Google Meet link."
-              : `Pick a time that suits you, then add a few details about your project. We confirm the call by email within ${replyWithin}.`}
+              : `Pick a time that suits you, then add a few details about your project. We confirm the meeting by email within ${replyWithin}.`}
           </p>
           {live && fromBrief && (
             <p className="ct-cal-prefilled">
@@ -134,7 +134,7 @@ export default function BookingDesk() {
         <section className="dt-contact" id="brief">
           <div>
             <p className="dt-label">Your details</p>
-            <h2>Tell us about the call.</h2>
+            <h2>Tell us about the meeting.</h2>
             <p className="dt-copy">
               Add a few details so we can prepare. We reply by email within {replyWithin} to
               confirm your time or suggest the closest alternative. Sending this carries no

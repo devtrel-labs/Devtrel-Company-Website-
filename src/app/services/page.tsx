@@ -153,7 +153,7 @@ export default function ServicesPage() {
             ))}
           </ul>
           <div className="svc-engage-note">
-            <p>Not sure which fits? We’ll suggest one on a free discovery call.</p>
+            <p>Not sure which fits? We’ll suggest one on a free discovery meeting.</p>
             <a className="primary" href="/book-a-meeting">
               Book a meeting
             </a>

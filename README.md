@@ -14,12 +14,12 @@ The public sitemap covers six pages plus the privacy notice and site terms. The 
 | Services `/services` | Detail the four service lines: tech stack, sample deliverables and engagement models. | All copy in `src/content/services.ts` (`pillars`, `services`, `engagements`). Page in `src/app/services/`, interactive samples in `src/components/agency/ServiceLab.tsx`. |
 | Solutions `/solutions` | Solution blueprints as Problem → System → Outcome. | `src/content/solutions.ts`. When a pilot project wraps up, replace a blueprint and set `kind: "case-study"`. |
 | About `/about` | Mission, brand promise and team portfolios. | `src/app/(agency)/about/`. Add people to `src/content/team.ts`. The team section stays hidden while the list is empty. |
-| Book a meeting `/book-a-meeting` | The one place to book: step 1 chooses the call, step 2 picks a time in the live booker. | Meeting types in `src/content/booking.ts`, components in `src/components/booking/`. |
+| Book a meeting `/book-a-meeting` | The one place to book: step 1 chooses the meeting, step 2 picks a time in the live booker. | Meeting types in `src/content/booking.ts`, components in `src/components/booking/`. |
 | Contact `/contact` | Written inquiries: structured brief, a link to the booking page, direct channels, time zone coverage and pre-sales FAQs. | Business details in `src/content/site.ts`, FAQs in `src/content/faq.ts`, components in `src/components/contact/`. |
 | Privacy, Terms | Site notices. | `src/components/agency/Policy.tsx`. |
 | Shared elements | Navigation, sections, scroll behavior. | `src/components/agency/links.ts`, `Book.tsx`, `Motion.tsx` and `src/styles/`. |
 
-Use `/contact?service=web#brief` to preselect a service in the brief (`web`, `ai`, `security` or `growth`). On the booking page, `?type=` preselects the call (`discovery-call`, `project-consultation` or `technical-meeting`) and `?service=` prefills the service booking question, for example `/book-a-meeting?type=technical-meeting&service=ai#schedule`. Build these links with `bookingHref()` from `src/content/booking.ts`. `/book` and `/book-a-call` redirect to the booking page. The visitor can still change every choice. The artwork in `public/agency/` is ready to use. The optional Blender files under `tools/agency/` use macOS font paths. Update those paths to regenerate the artwork on another platform.
+Use `/contact?service=web#brief` to preselect a service in the brief (`web`, `ai`, `security` or `growth`). On the booking page, `?type=` preselects the meeting (`discovery-call`, `project-consultation` or `technical-meeting`) and `?service=` prefills the service booking question, for example `/book-a-meeting?type=technical-meeting&service=ai#schedule`. Build these links with `bookingHref()` from `src/content/booking.ts`. `/book` and `/book-a-call` redirect to the booking page. The visitor can still change every choice. The artwork in `public/agency/` is ready to use. The optional Blender files under `tools/agency/` use macOS font paths. Update those paths to regenerate the artwork on another platform.
 
 ### Before launch: fill in `src/content/site.ts`
 
@@ -27,7 +27,7 @@ Use `/contact?service=web#brief` to preselect a service in the brief (`web`, `ai
 | --- | --- |
 | `channels.email`, `phone`, `whatsapp`, `linkedin` | Direct channels on the Contact page. Empty values are hidden, and the "Contact us directly" option appears once at least one is set. |
 | `consultation.calendarUrl` | Optional live scheduling link (Cal.com, Calendly…) shown beside the booking picker. |
-| `consultation.minutes`, `free` | Call length and whether it is free, used in the picker and FAQs. |
+| `consultation.minutes`, `free` | Meeting length and whether it is free, used in the picker and FAQs. |
 | `studio.timeZone`, `days`, `start`, `end` | The hours offered in the picker and the time zone coverage table. Defaults to 9:00–18:00 UTC, Monday to Friday. |
 | `replyWithin` | The reply promise used across the Contact page. |
 | `regions` | Rows in the time zone coverage table. |
@@ -36,12 +36,12 @@ The budget ranges in the brief are in US dollars. Change the labels in `src/cont
 
 ## Online booking (Cal.com, Google Calendar and Google Meet)
 
-The booking page (`/book-a-meeting`) books calls through Cal.com's official inline embed. There are no booking popups: the home page cards and every **Book a meeting** button link to this page, already set to the chosen call. Cal.com's native integrations do the rest: it reads your Google Calendar to hide busy times and prevent double bookings, writes confirmed bookings to the calendar with the client's details, creates the Google Meet link, sends confirmation and reminder emails to both sides, and handles rescheduling and cancellation (which frees the slot). The website builds no calendar or Meet logic of its own and never sees Google credentials.
+The booking page (`/book-a-meeting`) books meetings through Cal.com's official inline embed. There are no booking popups: the home page cards and every **Book a meeting** button link to this page, already set to the chosen meeting. Cal.com's native integrations do the rest: it reads your Google Calendar to hide busy times and prevent double bookings, writes confirmed bookings to the calendar with the client's details, creates the Google Meet link, sends confirmation and reminder emails to both sides, and handles rescheduling and cancellation (which frees the slot). The website builds no calendar or Meet logic of its own and never sees Google credentials.
 
 | Situation | What visitors see |
 | --- | --- |
 | `NEXT_PUBLIC_CALCOM_USERNAME` is empty | The manual "request a time" picker. It's a request, not a reservation, so confirm each one by email. |
-| Cal.com is configured | Step 1: three call cards (**Choose this call**). Step 2: the live Cal.com booker for the chosen call. Times use the visitor's time zone, which Cal.com detects and lets them change. If the calendar takes more than 6 s, a link to the same call on Cal.com appears. |
+| Cal.com is configured | Step 1: three meeting cards (**Choose this meeting**). Step 2: the live Cal.com booker for the chosen meeting. Times use the visitor's time zone, which Cal.com detects and lets them change. If the calendar takes more than 6 s, a link to the same meeting on Cal.com appears. |
 | Cal.com is configured but fails to load (script blocked, link error or no response within 15 s) | A short notice, then the manual picker. Briefs keep working. |
 
 After Cal.com reports a booking, the page shows a confirmation with the date, time, time zone, the Google Meet link when Cal.com provides it, and links to reschedule or cancel. A booking that needs approval shows as **requested**, not booked. After a visitor sends a project brief on the Contact page, **Book a meeting about this brief** opens the booking page on the Project Consultation with their name, email, company, service, budget, timeline and description already filled in. The details travel in the tab's `sessionStorage`, never in the URL, and are cleared once the booking is made (`src/lib/brief-handoff.ts`).
@@ -58,7 +58,7 @@ The code is in `src/components/booking/` (`BookingDesk.tsx` runs the two steps, 
 
    | Event type | Slug | Length |
    | --- | --- | --- |
-   | Free Discovery Call | `discovery-call` | 30 min (also 15 or 20) |
+   | Free Discovery Meeting | `discovery-call` | 30 min (also 15 or 20) |
    | Project Consultation | `project-consultation` | 60 min (also 30 or 120) |
    | Technical Meeting | `technical-meeting` | 60 min (also 120, 150 or 240) |
 
@@ -105,7 +105,7 @@ Every request is checked against the `X-Cal-Signature-256` HMAC-SHA256 signature
 2. Set the `NEXT_PUBLIC_CALCOM_*` variables, then run `npm run build`.
 3. Apply `drizzle/0001_inquiry_details.sql` and `drizzle/0002_bookings.sql` to the hosted D1 database. The Node server applies them automatically.
 4. Set `CALCOM_WEBHOOK_SECRET` on the server or Worker and add the webhook in Cal.com.
-5. Deploy. On the live Contact page, book a real call, then reschedule and cancel it from the confirmation email. Check Google Calendar each time, and check the `bookings` table if you use the webhook.
+5. Deploy. On the live Contact page, book a real meeting, then reschedule and cancel it from the confirmation email. Check Google Calendar each time, and check the `bookings` table if you use the webhook.
 6. If the site sets a Content Security Policy, allow `https://app.cal.com` in `script-src`, and `https://cal.com` and `https://app.cal.com` in `frame-src` (or your EU or self-hosted origin).
 
 ### Retired URLs

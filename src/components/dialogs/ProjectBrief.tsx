@@ -204,9 +204,9 @@ export default function ProjectBrief({
         </h2>
         <p>Tell us what you’re working on. We’ll use your email to follow up about this project.</p>
         {call && (
-          <div className="brief-call" role="group" aria-label="Requested consultation time">
+          <div className="brief-call" role="group" aria-label="Requested meeting time">
             <p>
-              <small>Requested call</small>
+              <small>Requested meeting</small>
               <strong>{call.label}</strong>
             </p>
             <button type="button" className="under" onClick={onClearCall} disabled={pending}>
@@ -339,14 +339,14 @@ export default function ProjectBrief({
         </p>
         <div className="form-actions">
           <button className="primary" type="submit" disabled={pending}>
-            {pending ? "Sending…" : call ? "Request this call" : "Send inquiry"}
+            {pending ? "Sending…" : call ? "Request this meeting" : "Send inquiry"}
           </button>
           <p role="status">{message}</p>
         </div>
       </form>
       <div className="success" hidden={!sent} ref={confirmation} tabIndex={-1}>
         <h2 id={sent ? "brief-title" : undefined}>
-          {sentCall ? "Call requested" : "Inquiry received"}
+          {sentCall ? "Meeting requested" : "Inquiry received"}
           <b>.</b>
         </h2>
         <p>

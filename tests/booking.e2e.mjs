@@ -262,7 +262,7 @@ test(
         3,
       );
       assert.deepEqual(await pressed(), ["discovery-call"]);
-      assert.match(await text(".ct-type-purpose"), /Free Discovery Call · 30 minutes · Free/);
+      assert.match(await text(".ct-type-purpose"), /Free Discovery Meeting · 30 minutes · Free/);
       assert.match(await text(".ct-cal-meta"), /America\/New York/);
       assert.equal(await evaluate("!!document.querySelector('.ct-picker')"), false);
       assert.equal(await evaluate("!!document.querySelector('#brief')"), false);
@@ -369,7 +369,7 @@ test(
         videoCallUrl: undefined,
       });
       await waitFor(
-        "/Your call has moved/.test(document.querySelector('.ct-cal-result')?.innerText)",
+        "/Your meeting has moved/.test(document.querySelector('.ct-cal-result')?.innerText)",
         "moved",
       );
       assert.match(await text(".ct-cal-result"), /Friday, March 12, 2027/);
@@ -384,7 +384,7 @@ test(
         eventType: {},
       });
       await sleep(200);
-      assert.match(await text(".ct-cal-result"), /Your call has moved/);
+      assert.match(await text(".ct-cal-result"), /Your meeting has moved/);
       await emit("bookingCancelled", {
         booking: { uid: "e2e-booking-2" },
         organizer: {},

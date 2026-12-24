@@ -9,7 +9,7 @@ import "./contact.css";
 
 export const metadata = meta(
   "Contact",
-  `Send Devtrel a project brief or book a meeting with our engineers. Pick a call time in your own time zone, or write to us and get a reply within ${site.replyWithin}.`,
+  `Send Devtrel a project brief or book a meeting with our engineers. Pick a meeting time in your own time zone, or write to us and get a reply within ${site.replyWithin}.`,
 );
 
 const { email, phone, whatsapp, linkedin } = site.channels;
@@ -25,7 +25,7 @@ const options = [
     id: "book",
     href: bookingPath,
     name: "Book a meeting",
-    description: `Pick a time in your own time zone. The first ${site.consultation.minutes}-minute discovery call is free.`,
+    description: `Pick a time in your own time zone. The first ${site.consultation.minutes}-minute discovery meeting is free.`,
   },
   {
     href: "#brief",

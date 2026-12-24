@@ -6,8 +6,8 @@ import { calcom } from "@/content/booking";
 const booking: [string, string][] = calcom.username
   ? [
       [
-        "Booking a call",
-        "Consultation bookings are made through Cal.com, which handles the booking form, confirmation and reminder emails, rescheduling and cancellation. Booked calls are added to our Google Calendar and usually include a Google Meet link, so your name, email, booking answers and the meeting time are processed by Cal.com and Google under their own privacy terms. Cal.com tells us when a booking is made, moved or cancelled, and we keep a record of its status and time, your name, email and time zone, and your answers about company, service, budget and timeline.",
+        "Booking a meeting",
+        "Consultation bookings are made through Cal.com, which handles the booking form, confirmation and reminder emails, rescheduling and cancellation. Booked meetings are added to our Google Calendar and usually include a Google Meet link, so your name, email, booking answers and the meeting time are processed by Cal.com and Google under their own privacy terms. Cal.com tells us when a booking is made, moved or cancelled, and we keep a record of its status and time, your name, email and time zone, and your answers about company, service, budget and timeline.",
       ],
     ]
   : [];
@@ -16,7 +16,7 @@ const notices = {
   privacy: [
     [
       "What you submit",
-      "When you send a project brief, DevTrel Technologies receives your name, email address, company name if you add one, selected services, budget range, timeline, the project description you enter and any consultation time you request. The form also records your browser’s time zone so we can confirm call times correctly, and creates a request ID to avoid recording the same submission twice. Please leave out passwords, access keys and private customer records.",
+      "When you send a project brief, DevTrel Technologies receives your name, email address, company name if you add one, selected services, budget range, timeline, the project description you enter and any consultation time you request. The form also records your browser’s time zone so we can confirm meeting times correctly, and creates a request ID to avoid recording the same submission twice. Please leave out passwords, access keys and private customer records.",
     ],
     [
       "How we use it",

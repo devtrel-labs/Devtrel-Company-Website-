@@ -181,7 +181,7 @@ test(
     for (const expected of ['id="promise"', "Our mission", "Build", "Protect", "Grow"])
       assert.ok(about.includes(expected), "Missing " + expected + " on /about");
 
-    // Booking page: step 1 (choose a call) and step 2 (pick a time) for all three calls.
+    // Booking page: step 1 (choose a meeting) and step 2 (pick a time) for all three meetings.
     const book = pages.get("/book-a-meeting");
     for (const expected of [
       'id="booking"',

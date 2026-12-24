@@ -5,7 +5,7 @@ const stages = [
     src: "/story/faq/support.webp",
     size: 840,
     description:
-      "Start with a consultation call. Tell us what slows your team down and we’ll agree on what a good result looks like.",
+      "Start with a consultation meeting. Tell us what slows your team down and we’ll agree on what a good result looks like.",
   },
   {
     name: "Plan",

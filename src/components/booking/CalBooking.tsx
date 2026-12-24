@@ -274,7 +274,7 @@ function Confirmation({
     result.kind === "cancelled"
       ? "Your booking is cancelled."
       : result.kind === "rescheduled"
-        ? "Your call has moved."
+        ? "Your meeting has moved."
         : confirmed
           ? "You’re booked in."
           : "Booking requested.";
@@ -298,11 +298,11 @@ function Confirmation({
         </div>
         {result.kind !== "cancelled" && (
           <div>
-            <dt>Video call</dt>
+            <dt>Video meeting</dt>
             <dd>
               {result.video ? (
                 <a href={result.video} target="_blank" rel="noopener">
-                  {meet ? "Join Google Meet" : "Join the video call"}
+                  {meet ? "Join Google Meet" : "Join the video meeting"}
                 </a>
               ) : (
                 "The meeting link is in your confirmation email and calendar invite."
