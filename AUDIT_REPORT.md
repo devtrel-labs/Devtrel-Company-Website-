@@ -19,12 +19,7 @@ Every finding carries one of three evidence labels:
 
 **How testing was done.** The production build ran locally (`next build` into a throwaway folder, then `next start`). Headless Google Chrome (installed on this machine) was driven over the DevTools protocol, the same approach as the repo's own `tests/booking.e2e.mjs`, so no new dependencies were added. The inquiry API wrote to a scratch database outside the project. **No Cal.com booking was submitted and no emails were sent.** The Cal.com calendar was only opened and viewed.
 
-**Screenshots** are in [`audit/screenshots/`](audit/screenshots/):
-- `pages/` holds 63 above-the-fold captures (9 pages × 7 viewports), named `<page>-<viewport>.jpg`.
-- `scroll/` holds captures at 20/40/60/80/97 % scroll depth for the main pages at 1440 px and 390 px.
-- `interactions/` holds the menus, brief dialog, Cal.com popup, inline booker, demo dialog and keyboard focus.
-
-The test machine's time zone is Asia/Karachi, so Cal.com times in the screenshots appear in that zone.
+The test machine's time zone is Asia/Karachi, so Cal.com showed times in that zone during testing.
 
 ---
 
@@ -96,7 +91,7 @@ Severity: **Critical** (serious business-impacting or functional failure), **Hig
 #### C-02 · Trust · No way to identify or directly contact the company
 - **Page/component:** `/contact`, `/about`, footer, `/privacy`. Code: `src/content/site.ts` (`channels` are all `""`), `src/content/team.ts` (`team = []`).
 - **Description:** The Contact page shows no email, phone or LinkedIn, so the "Contact us directly" option and section are hidden. The About page shows no people. The site never states the company's country, city, legal entity name, registration or founding year. The privacy notice tells people to use the contact form for privacy requests, which gives them no address to write to.
-- **Evidence:** *Code.* The empty values are in `site.ts` lines 35–40 and `team.ts` line 23. *Verified.* The rendered `/contact` HTML has no `mailto:` or `tel:` link, and the footer has none either (screenshot `scroll/home-d1440-06-at97.jpg`).
+- **Evidence:** *Code.* The empty values are in `site.ts` lines 35–40 and `team.ts` line 23. *Verified.* The rendered `/contact` HTML has no `mailto:` or `tel:` link, and the footer has none either.
 - **Business impact:** US buyers hiring offshore look first for who is behind the company and whether they can reach a human. A site with no names, no email and no location reads as a risk, however polished it looks.
 - **Recommendation:** Fill in `site.channels` with at least a company email on the company domain and a LinkedIn company page. Add 2–4 real team entries (name, role, photo, short bio, LinkedIn). Add a footer line with the legal entity name, country and a business email. State where the team works from and its US working-hours overlap. Do **not** invent people or credentials.
 - **Priority:** P1
@@ -106,7 +101,7 @@ Severity: **Critical** (serious business-impacting or functional failure), **Hig
 #### H-01 · Booking · Cal.com availability contradicts the site's stated hours
 - **Page/component:** inline booker on `/contact#book`; popups on `/book-a-meeting` and Home.
 - **Description:** The live Discovery Call booker offered **every** date from 24 Dec 2026 through 9 Jan 2027, including Fri 25 Dec, Sat/Sun 26–27 Dec and 1 Jan. Meanwhile `site.ts` and the Contact "Time zone coverage" section say calls run Monday–Friday, 09:00–18:00 America/Chicago.
-- **Evidence:** *Verified.* Screenshots `interactions/contact-booker-d1440-b.jpg` and `booking-popup-m390-loaded.jpg`. *Verify:* whether the weekend and holiday availability is intended.
+- **Evidence:** *Verified* in the inline booker and the popup booker. *Verify:* whether the weekend and holiday availability is intended.
 - **Business impact:** Prospects can book slots nobody will staff, leading to no-shows on Devtrel's side at the very first contact.
 - **Recommendation:** In Cal.com, set an availability schedule matching the real team hours, add a date override for US holidays, and set the buffer and minimum notice described in the README. Keep `site.studio` identical to it, or remove the hand-written hours from the site and let Cal.com be the only source.
 - **Priority:** P1
@@ -126,7 +121,7 @@ Severity: **Critical** (serious business-impacting or functional failure), **Hig
 #### H-03 · Conversion · Two booking destinations and mixed CTA labels
 - **Page/component:** `Header.tsx` (Book a meeting → `/book-a-meeting`); `Book.tsx`, `Footer.tsx` and the Services page (Book a consultation → `/contact#book`); service CTAs (Plan a project / Automate a workflow / … → brief **dialog**); `links.ts` "Connect" lists both "Book a meeting" and "Book a consultation."
 - **Description:** A visitor meets three flows: (1) `/book-a-meeting` cards that open a Cal.com popup, (2) `/contact` with a radio selector and an inline Cal.com booker, and (3) a project-brief dialog. The Contact page heading says "Book a free consultation", but its selector also offers Project Consultation (60 min) and Technical Meeting (60–240 min), which are not marked free.
-- **Evidence:** *Verified* by clicking every flow (screenshots `interactions/booking-cards-*`, `contact-booker-*`, `brief-dialog-d1440.jpg`).
+- **Evidence:** *Verified* by clicking every flow (booking cards, Contact page booker and brief dialog).
 - **Business impact:** Choice overload at the moment of commitment, and two analytics funnels to compare once analytics exists.
 - **Recommendation:** Pick one canonical booking page and point every booking CTA at it with one label (for example "Book a free call"). Keep the brief as the clearly secondary path ("Prefer to write? Send a brief"). Make the meeting cards explain who each one is for ("First conversation — start here"), and clarify whether the 60-minute meetings are free.
 - **Priority:** P1
@@ -134,7 +129,7 @@ Severity: **Critical** (serious business-impacting or functional failure), **Hig
 #### H-04 · Booking · Cal.com popup has no timeout fallback; cold loads are slow
 - **Page/component:** `src/components/booking/CalBookingPopup.tsx`; `CalBooking.tsx` (inline booker, 15 s timeout).
 - **Description:** The popup only falls back when `embed.js` fails to download. If the script loads but the booking iframe stalls, the visitor sees a spinner with no alternative. In testing, two cold-profile desktop runs still showed the spinner after 6 s and after 21 s, and a third rendered after **39 s**. Warm runs opened in about 2.6 s. The inline booker became ready after **13.7 s** on a cold load, just under its 15 s fallback threshold.
-- **Evidence:** *Verified* on this audit's connection (screenshots `interactions/booking-popup-d1440.jpg` and `booking-popup-d1440-loaded.jpg`). *Verify* from a US connection and a normal (non-headless) browser.
+- **Evidence:** *Verified* on this audit's connection. *Verify* from a US connection and a normal (non-headless) browser.
 - **Business impact:** Visitors who click "Book" and wait leave at the moment of highest intent.
 - **Recommendation:** Give the popup the same timeout as the inline booker. After about 8–10 s, show "Still loading — open the booking page" linking to `event.url`. Preconnect to `app.cal.com` and `cal.com` on booking pages. Consider making the dedicated booking page the inline booker only, which also resolves H-03.
 - **Priority:** P1
@@ -142,7 +137,7 @@ Severity: **Critical** (serious business-impacting or functional failure), **Hig
 #### H-05 · First impression · The hero doesn't say who Devtrel serves, and has no booking CTA
 - **Page/component:** `src/components/Hero.tsx`.
 - **Description:** The H1 is the "Devtrel" wordmark image and the tagline is "Development without limits." The supporting line ("We build websites, apps and AI automation, protect them and help them grow.") is clear but small. The only hero action is the anchor "Build, protect, grow." Booking appears only in the header button and in a section about 30 screens down.
-- **Evidence:** *Verified* (`pages/home-d1440.jpg`, `pages/home-m375.jpg`); `page.tsx` places `BookingSection` last.
+- **Evidence:** *Verified* at 1440 px and 375 px; `page.tsx` places `BookingSection` last.
 - **Business impact:** Visitors need to see within 5 seconds what you do, for whom, and what to do next. Today that takes a scroll and some inference, and the hero leaves out the target market and the working model.
 - **Recommendation:** Keep the wordmark art, but make the H1 (or a visually prominent line) a positioning statement, for example "Software engineering partner for growing US businesses." Add a primary "Book a free call" button and a secondary "See services" link in the hero. Add a one-line proof bar under it once proof exists.
 - **Priority:** P1
@@ -204,14 +199,14 @@ Severity: **Critical** (serious business-impacting or functional failure), **Hig
 
 #### M-03 · UI/content · "Try the app" opens an unrelated running-tracker demo
 - **Component:** `Services.tsx` (`phone-demo`, "TRY THE APP" ring), `dialogs/RunningDemo.tsx`.
-- **Evidence:** *Verified:* the dialog shows "Morning run — 5.02 km — pace by kilometre" with a stock-style runner photo (`interactions/run-demo-d1440.jpg`).
+- **Evidence:** *Verified:* the dialog shows "Morning run — 5.02 km — pace by kilometre" with a stock-style runner photo.
 - **Impact:** It looks like leftover template content and doesn't show anything relevant to a business buyer. The ring label also suggests a real Devtrel app.
 - **Recommendation:** Replace it with a business demo that matches the copy (for example the booking or field-job flow already used in `ServiceLab`), or remove the trigger.
 - **Priority:** P2
 
 #### M-04 · UX · Home FAQ hides answers behind a click
 - **Component:** `chapters/FAQ.tsx` and `faq-motion.ts`.
-- **Evidence:** *Verified:* the first answer has `opacity: 0` until "Show answer" is pressed, and questions advance one at a time (`scroll/home-d1440-05-at80.jpg`). The question strings also have no `?`; it is added by a decorative span.
+- **Evidence:** *Verified:* the first answer has `opacity: 0` until "Show answer" is pressed, and questions advance one at a time. The question strings also have no `?`; it is added by a decorative span.
 - **Impact:** Objection handling ("How much will it cost?", "Can we keep our tools?") becomes a quiz. Search engines and AI answer engines also see answers that start hidden.
 - **Recommendation:** Show answers by default (keep the animation), or use the accessible `<details>` pattern the inner pages already use. Add FAQPage JSON-LD.
 - **Priority:** P2
@@ -219,7 +214,7 @@ Severity: **Critical** (serious business-impacting or functional failure), **Hig
 #### M-05 · Booking/content · Time zone messaging needs to match the team's real location
 - **Component:** `site.ts` (`studio.timeZone: "America/Chicago"`, regions list), `contact/Coverage.tsx`.
 - **Description:** The coverage table lists "US East" as the only US row, with no Central, Mountain or Pacific, even though US buyers are the target. The site states Chicago hours, but nothing says where the team actually works.
-- **Evidence:** *Code;* *Verified* rendering (`scroll/contact-d1440-04-at60.jpg`). *Verify:* the team's real location and hours.
+- **Evidence:** *Code;* *Verified* rendering. *Verify:* the team's real location and hours.
 - **Impact:** West-coast buyers can't see their overlap. If the team is not in Chicago, stating Chicago hours without explanation can feel misleading once discovered.
 - **Recommendation:** Add US Central and US Pacific rows (or put the US rows first), state the team's base plainly ("Engineering team in X; we hold calls 9–6 Central"), and keep it in sync with Cal.com.
 - **Priority:** P2
@@ -239,7 +234,7 @@ Severity: **Critical** (serious business-impacting or functional failure), **Hig
 
 #### M-08 · UI · Home page has two stacked footers and neither has contact details
 - **Component:** `Footer.tsx` (`.utilities` with only Solutions and Contact) followed by `agency/Directory.tsx`.
-- **Evidence:** *Verified* (`scroll/home-d1440-06-at97.jpg`).
+- **Evidence:** *Verified* in the rendered page.
 - **Recommendation:** Merge them into one footer with the directory, a company email, LinkedIn, location/legal line and the policies. Keep the "What are you building?" closer.
 - **Priority:** P3
 
@@ -328,9 +323,9 @@ Method: each page loaded at each viewport, scrolled through in steps so scroll s
 
 ✅ = no horizontal overflow, no overlapping or broken layout seen in captures, no console errors or failed requests.
 
-**Booking UI on mobile (390 px):** the Cal.com popup fills the screen with a visible close button; the inline booker iframe is 344×1939 px and fits within the page width (`interactions/booking-popup-m390-loaded.jpg`, `contact-booker-m390.jpg`).
+**Booking UI on mobile (390 px):** the Cal.com popup fills the screen with a visible close button; the inline booker iframe is 344×1939 px and fits within the page width.
 
-**Mobile menu:** opens to a full four-column directory (18 links) and closes with Escape (`interactions/menu-open-m390.jpg`).
+**Mobile menu:** opens to a full four-column directory (18 links) and closes with Escape.
 
 **Notes:** some tap targets are under 24 px (L-01). Page length is the main mobile problem (H-06), not layout.
 
@@ -451,5 +446,5 @@ Method: each page loaded at each viewport, scrolled through in steps so scroll s
 
 - **Local test server:** production build served with `next start` from a temporary `.next-audit` folder (deleted after testing). The inquiry database was redirected to a scratch file outside the repository, so the project's real `.data/` database was not created or modified.
 - **Side effect handled:** `next build` added the temporary folder to `tsconfig.json`; the file was restored to its committed content.
-- **Added to the repository by this audit:** `AUDIT_REPORT.md` and `audit/screenshots/` (about 7.7 MB). Nothing else in the project was changed.
+- **Added to the repository by this audit:** `AUDIT_REPORT.md`. Nothing else in the project was changed.
 - **No external bookings, emails or calendar events were created.**
