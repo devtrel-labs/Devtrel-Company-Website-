@@ -75,9 +75,65 @@
   background: var(--paper);
   border-top: 1px solid #10100f36;
 }
-.ct-hours-head .dt-copy {
-  margin-top: 1em;
+.ct-hours-head {
+  position: sticky;
+  top: calc(var(--head, 80px) + 2vw);
+  display: grid;
+  gap: 1em;
 }
+.ct-hours-head .dt-copy {
+  max-width: 30em;
+}
+
+/* Team clock: where the team is, its local time and whether calls are open now. */
+.ct-hq {
+  display: grid;
+  gap: 0.35em;
+  margin-top: 0.8em;
+  padding: clamp(18px, 1.8vw, 36px);
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  max-width: 26em;
+}
+.ct-hq-label {
+  font-size: clamp(0.85rem, 0.9vw, 1.15rem);
+  font-weight: 560;
+  color: var(--sun);
+}
+.ct-hq-time {
+  font: 680 clamp(2.4rem, 3.6vw, 6rem) / 1 var(--display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.ct-hq-time small {
+  font-size: 0.4em;
+  letter-spacing: 0;
+  color: #b9b9b1;
+}
+.ct-hq-status {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: clamp(0.95rem, 1.05vw, 1.35rem);
+  font-weight: 560;
+}
+.ct-hq-status i {
+  width: 0.6em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #b9b9b1;
+  flex: none;
+}
+.ct-hq-status[data-open="true"] i {
+  background: #3fd47a;
+  box-shadow: 0 0 0 0.25em #3fd47a33;
+}
+.ct-hq-local {
+  font-size: clamp(0.9rem, 0.95vw, 1.2rem);
+  color: #b9b9b1;
+}
+
 .ct-table {
   overflow-x: auto;
 }
@@ -89,32 +145,161 @@
 .ct-table :is(th, td) {
   text-align: left;
   padding: 0.95em 1em 0.95em 0;
-  border-bottom: 1px solid #10100f30;
-  vertical-align: top;
+  border-bottom: 1px solid #10100f24;
+  vertical-align: middle;
+}
+.ct-table :is(th, td):first-child {
+  padding-left: 0.6em;
 }
 .ct-table thead th {
-  font-size: 0.85em;
+  font-size: 0.8em;
   font-weight: 560;
-  color: #575752;
+  color: var(--ink-muted);
   border-bottom-color: var(--ink);
+}
+.ct-table .ct-group th {
+  padding-top: 1.9em;
+  padding-bottom: 0.55em;
+  font-size: 0.78em;
+  font-weight: 620;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  border-bottom-color: #10100f50;
 }
 .ct-table tbody th {
   font-weight: 620;
 }
+.ct-region {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.5em;
+}
 .ct-table tbody th small {
   display: block;
   font-weight: 430;
-  color: #6b6b66;
+  font-size: 0.85em;
+  color: var(--ink-muted);
   margin-top: 0.15em;
 }
-.ct-table td {
+.ct-tag {
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--sun);
+  font-size: 0.68em;
+  font-style: normal;
+  font-weight: 600;
   white-space: nowrap;
+}
+.ct-tag-you {
+  background: var(--sun);
+  color: var(--ink);
+}
+.ct-range {
+  display: block;
+  white-space: nowrap;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+.ct-range small {
+  font-size: 0.8em;
+  font-weight: 450;
+  color: var(--ink-muted);
+}
+.ct-fit {
+  display: inline-block;
+  margin-top: 0.35em;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  border: 1px solid #10100f30;
+  font-size: 0.75em;
+  font-weight: 560;
+  white-space: nowrap;
+  color: var(--ink-muted);
+}
+.ct-fit[data-level="full"] {
+  border-color: transparent;
+  background: var(--sun);
+  color: var(--ink);
+}
+.ct-fit[data-level="partial"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.ct-home {
+  background: #10100f08;
 }
 .ct-mine {
   background: #ffca0a40;
 }
-.ct-mine th {
-  padding-left: 0.6em;
+
+/* 24-hour day bar: the shaded band is a typical working day, the dark bar our call hours. */
+.ct-day-col {
+  width: 38%;
+}
+.ct-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+.ct-day {
+  position: relative;
+  display: block;
+  height: 0.75em;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #10100f12 0 33.33%,
+    #ffca0a59 33.33% 79.17%,
+    #10100f12 79.17%
+  );
+  overflow: hidden;
+}
+.ct-day b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--ink);
+}
+.ct-home .ct-day b {
+  background: var(--accent-text);
+}
+.ct-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.6em;
+  margin-top: 1.1em;
+  font-size: clamp(0.85rem, 0.9vw, 1.15rem);
+  color: var(--ink-muted);
+}
+.ct-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.ct-legend i {
+  width: 1.6em;
+  height: 0.6em;
+  border-radius: 999px;
+}
+.ct-legend-call {
+  background: var(--ink);
+}
+.ct-legend-day {
+  background: #ffca0a59;
+}
+
+@media (max-width: 700px) {
+  .ct-day-col {
+    display: none;
+  }
+  .ct-legend {
+    display: none;
+  }
 }
 
 @media (max-width: 880px), (max-aspect-ratio: 9/10) {
@@ -126,6 +311,9 @@
   .ct-channels li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.35em;
+  }
+  .ct-hours-head {
+    position: static;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,14 @@
 // Business details shown on the Contact page and in the consultation booking picker.
 // Fill in the TODO values before launch. Empty strings hide that channel.
 
+export type Region = {
+  name: string;
+  city: string;
+  timeZone: string;
+  group: "us" | "world";
+  home?: boolean;
+};
+
 export const site = {
   consultation: {
     // TODO: confirm the call length and whether the first call is free.
@@ -21,16 +29,18 @@ export const site = {
     start: 9,
     end: 18,
   },
-  // Regions shown in the time zone coverage table.
+  // Regions shown in the time zone coverage table, US first. `home` marks the team's own zone.
   regions: [
-    { name: "US East", city: "New York", timeZone: "America/New_York" },
-    { name: "UK", city: "London", timeZone: "Europe/London" },
-    { name: "Central Europe", city: "Berlin", timeZone: "Europe/Berlin" },
-    { name: "Gulf", city: "Dubai", timeZone: "Asia/Dubai" },
-    { name: "South Asia", city: "Karachi", timeZone: "Asia/Karachi" },
-    { name: "Asia Pacific", city: "Singapore", timeZone: "Asia/Singapore" },
-    { name: "Australia", city: "Sydney", timeZone: "Australia/Sydney" },
-  ],
+    { name: "Eastern", city: "New York", timeZone: "America/New_York", group: "us" },
+    { name: "Central", city: "Chicago", timeZone: "America/Chicago", group: "us", home: true },
+    { name: "Mountain", city: "Denver", timeZone: "America/Denver", group: "us" },
+    { name: "Pacific", city: "Los Angeles", timeZone: "America/Los_Angeles", group: "us" },
+    { name: "UK", city: "London", timeZone: "Europe/London", group: "world" },
+    { name: "Central Europe", city: "Berlin", timeZone: "Europe/Berlin", group: "world" },
+    { name: "Gulf", city: "Dubai", timeZone: "Asia/Dubai", group: "world" },
+    { name: "Asia Pacific", city: "Singapore", timeZone: "Asia/Singapore", group: "world" },
+    { name: "Australia", city: "Sydney", timeZone: "Australia/Sydney", group: "world" },
+  ] as readonly Region[],
   // TODO: add the channels you want visitors to use. Empty values are hidden.
   channels: {
     email: "" as string,

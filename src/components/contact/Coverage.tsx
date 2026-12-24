@@ -1,35 +1,91 @@
 "use client";
 import { useEffect, useState } from "react";
-import { site } from "@/content/site";
-import { dayShift, overlapHours, workingDays } from "@/lib/slots";
+import { site, type Region } from "@/content/site";
+import { dayShift, localHour, overlapHours, workingDays } from "@/lib/slots";
 
 const { studio, regions } = site;
+const groups = [
+  { id: "us", title: "United States" },
+  { id: "world", title: "International" },
+] as const;
 
-function range(open: number, close: number, timeZone: string) {
-  const f = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" });
-  const shift = dayShift(open, studio.timeZone, timeZone);
-  return f.format(open) + "–" + f.format(close) + (shift ? ` (${shift > 0 ? "+" : "−"}1 day)` : "");
+/** A zone's name as US visitors know it, e.g. "Central Time" and "CT". */
+function zoneName(timeZone: string, style: "longGeneric" | "shortGeneric" | "short") {
+  try {
+    const part = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: style })
+      .formatToParts(Date.now())
+      .find((p) => p.type === "timeZoneName");
+    if (part) return part.value;
+  } catch {}
+  return timeZone.replace(/_/g, " ");
 }
+/** "CT" in the US; outside it, where generic names are long ("Sydney Time"), "GMT+11". */
+function zoneAbbr(timeZone: string) {
+  const generic = zoneName(timeZone, "shortGeneric");
+  return generic.length <= 4 ? generic : zoneName(timeZone, "short").replace(/^GMT[+-]0$/, "GMT");
+}
+const studioName = zoneName(studio.timeZone, "longGeneric");
+const studioShort = zoneAbbr(studio.timeZone);
+const homeCity = regions.find((r) => r.home)?.city;
+
+/** 12-hour clock, the format US visitors expect: "9:00 AM". */
+function clock(time: number, timeZone: string) {
+  return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(
+    time,
+  );
+}
+const hour = (h: number) => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+const studioHours = `${hour(studio.start)}–${hour(studio.end)} ${studioShort}`;
 
 function fit(hours: number) {
-  if (hours >= 6) return "Full overlap";
-  if (hours >= 3) return "Partial overlap";
-  return "Early or late calls";
+  if (hours >= 6) return { label: "Full overlap", level: "full" };
+  if (hours >= 3) return { label: "Partial overlap", level: "partial" };
+  return { label: "Early or late calls", level: "edge" };
 }
 
+/** The call window on a 24-hour local day, split in two when it runs past midnight. */
+function segments(open: number, close: number, timeZone: string) {
+  const start = localHour(open, timeZone);
+  const end = start + (close - open) / 36e5;
+  const pct = (h: number) => (h / 24) * 100;
+  return end <= 24
+    ? [[pct(start), pct(end - start)]]
+    : [
+        [pct(start), pct(24 - start)],
+        [0, pct(end - 24)],
+      ];
+}
+
+type Window = { open: number; close: number; now: number; zone: string };
+
 export default function Coverage() {
-  const [state, setState] = useState<{ open: number; close: number; zone: string } | null>(null);
+  const [state, setState] = useState<Window | null>(null);
+
+  // Read the visitor's zone and the next call window after mount, then keep the status current.
   useEffect(() => {
-    const [day] = workingDays(studio, Date.now(), 1);
-    setState({ ...day, zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    const update = () => {
+      const now = Date.now();
+      const day =
+        workingDays(studio, now, 2).find((d) => d.close > now) ?? workingDays(studio, now, 1)[0];
+      setState({ ...day, now, zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    };
+    update();
+    const timer = setInterval(update, 60_000);
+    return () => clearInterval(timer);
   }, []);
 
-  const rows = [
-    ...(state && !regions.some((r) => r.timeZone === state.zone)
-      ? [{ name: "Your time zone", city: state.zone.replace(/_/g, " "), timeZone: state.zone }]
-      : []),
-    ...regions,
-  ];
+  const open = state ? state.open <= state.now && state.now < state.close : false;
+  const mine = (r: Region) => state?.zone === r.timeZone;
+  const listed = state && regions.some((r) => r.timeZone === state.zone);
+  const visitor: Region | null =
+    state && !listed
+      ? {
+          name: "Your time zone",
+          city: state.zone.replace(/_/g, " "),
+          timeZone: state.zone,
+          group: "world",
+        }
+      : null;
 
   return (
     <section className="ct-hours" id="hours" aria-labelledby="hours-title">
@@ -37,45 +93,127 @@ export default function Coverage() {
         <p className="dt-label">Time zone coverage</p>
         <h2 id="hours-title">Calls in your working day.</h2>
         <p className="dt-copy">
-          We take consultation calls {studio.start}:00–{studio.end}:00{" "}
-          {studio.timeZone === "UTC" ? "UTC" : `${studio.timeZone.replace(/_/g, " ")} time`}, on
-          working days. Here’s how that looks around the world.
+          Our team works from {homeCity ?? "the US"} on {studioName}. We take calls{" "}
+          {studio.days.length === 5 ? "Monday to Friday" : "on working days"}, {studioHours}, which
+          covers the working day from New York to Los Angeles.
         </p>
+        <div className="ct-hq" aria-live="polite">
+          <span className="ct-hq-label">Based in {homeCity ?? studioName}</span>
+          <p className="ct-hq-time">
+            {state ? clock(state.now, studio.timeZone) : "–"} <small>{studioShort}</small>
+          </p>
+          <p className="ct-hq-status" data-open={state ? open : undefined}>
+            <i aria-hidden="true" />
+            {!state
+              ? "Checking call hours…"
+              : open
+                ? `Taking calls until ${clock(state.close, studio.timeZone)} ${studioShort}`
+                : `Next calls ${new Intl.DateTimeFormat("en-US", {
+                    timeZone: studio.timeZone,
+                    weekday: "long",
+                  }).format(state.open)} at ${clock(state.open, studio.timeZone)} ${studioShort}`}
+          </p>
+          {state && state.zone !== studio.timeZone && (
+            <p className="ct-hq-local">
+              That’s {clock(state.open, state.zone)}–{clock(state.close, state.zone)} where you
+              are.
+            </p>
+          )}
+        </div>
       </div>
-      <div
-        className="ct-table"
-        role="region"
-        aria-label="Consultation hours by region"
-        tabIndex={0}
-      >
+      <div className="ct-table" role="region" aria-label="Call hours by region" tabIndex={0}>
         <table>
           <thead>
             <tr>
               <th scope="col">Region</th>
               <th scope="col">Local call hours</th>
-              <th scope="col">Fit</th>
+              <th scope="col" className="ct-day-col">
+                <span className="sr-only">Call window in the local day</span>
+                <span className="ct-ticks" aria-hidden="true">
+                  <span>12a</span>
+                  <span>6a</span>
+                  <span>12p</span>
+                  <span>6p</span>
+                  <span>12a</span>
+                </span>
+              </th>
             </tr>
           </thead>
-          <tbody>
-            {rows.map((r) => {
-              const hours = state ? overlapHours(state.open, state.close, r.timeZone) : 0;
-              const mine = state?.zone === r.timeZone;
-              return (
-                <tr key={r.timeZone} className={mine ? "ct-mine" : undefined}>
-                  <th scope="row">
-                    {r.name}
-                    <small>
-                      {r.city}
-                      {mine && " · You"}
-                    </small>
+          {groups.map((g) => {
+            const rows = [
+              ...(g.id === "us" && visitor?.timeZone.startsWith("America/") ? [visitor] : []),
+              ...regions.filter((r) => r.group === g.id),
+              ...(g.id === "world" && visitor && !visitor.timeZone.startsWith("America/")
+                ? [visitor]
+                : []),
+            ];
+            return (
+              <tbody key={g.id}>
+                <tr className="ct-group">
+                  <th scope="rowgroup" colSpan={3}>
+                    {g.title}
                   </th>
-                  <td>{state ? range(state.open, state.close, r.timeZone) : "…"}</td>
-                  <td>{state ? fit(hours) : ""}</td>
                 </tr>
-              );
-            })}
-          </tbody>
+                {rows.map((r) => {
+                  const f = state ? fit(overlapHours(state.open, state.close, r.timeZone)) : null;
+                  const shift = state ? dayShift(state.open, studio.timeZone, r.timeZone) : 0;
+                  const classes = [r.home && "ct-home", mine(r) && "ct-mine"].filter(Boolean);
+                  return (
+                    <tr key={r.timeZone} className={classes.join(" ") || undefined}>
+                      <th scope="row">
+                        <span className="ct-region">
+                          {r.name}
+                          {r.home && <em className="ct-tag">Our team</em>}
+                          {mine(r) && <em className="ct-tag ct-tag-you">You</em>}
+                        </span>
+                        <small>
+                          {r.city}
+                          {/* Browsers name some zones differently from the server: after mount only. */}
+                          {state && " · " + zoneAbbr(r.timeZone)}
+                        </small>
+                      </th>
+                      <td>
+                        {state ? (
+                          <>
+                            <span className="ct-range">
+                              {clock(state.open, r.timeZone)}–{clock(state.close, r.timeZone)}
+                              {shift !== 0 && (
+                                <small>{shift > 0 ? " next day" : " previous day"}</small>
+                              )}
+                            </span>
+                            {f && (
+                              <span className="ct-fit" data-level={f.level}>
+                                {f.label}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          "…"
+                        )}
+                      </td>
+                      <td className="ct-day-col" aria-hidden="true">
+                        <span className="ct-day">
+                          {state &&
+                            segments(state.open, state.close, r.timeZone).map(([left, width]) => (
+                              <b key={left} style={{ left: left + "%", width: width + "%" }} />
+                            ))}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            );
+          })}
         </table>
+        <p className="ct-legend">
+          <span>
+            <i className="ct-legend-call" aria-hidden="true" /> Our call hours
+          </span>
+          <span>
+            <i className="ct-legend-day" aria-hidden="true" /> Typical working day (8 AM–7 PM)
+          </span>
+        </p>
       </div>
     </section>
   );

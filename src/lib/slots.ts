@@ -107,6 +107,12 @@ export function overlapHours(open: number, close: number, timeZone: string) {
   return half / 2;
 }
 
+/** The local clock time at `time` in `timeZone`, as fractional hours (9.5 = 9:30). */
+export function localHour(time: number, timeZone: string) {
+  const w = wall(time, timeZone);
+  return w.h + w.min / 60;
+}
+
 /** Whole days between the studio date and the local date at `time` (−1, 0 or +1). */
 export function dayShift(time: number, studioZone: string, timeZone: string) {
   const a = wall(time, studioZone);
