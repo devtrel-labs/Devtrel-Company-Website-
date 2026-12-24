@@ -4,9 +4,9 @@ export default function Pillars() {
   return (
     <section className="pillars" id="pillars" aria-labelledby="pillars-title">
       <div className="pillars-head">
-        <h2 id="pillars-title">What we do</h2>
+        <h2 id="pillars-title" className="eyebrow">What we do</h2>
         <p>
-          Build<span>.</span> Protect<span>.</span> Grow<span>.</span>
+          Ship it, secure it, grow it<span>.</span>
         </p>
       </div>
       <div className="pillars-grid">

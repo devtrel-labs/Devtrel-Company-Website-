@@ -10,8 +10,8 @@ export default function Footer() {
               you building<span>?</span>
             </h2>
             <div className="end-actions">
-              <a className="primary" href="/contact#book">
-                Book a consultation
+              <a className="primary" href="/book-a-meeting">
+                Book a call
               </a>
               <button className="under" type="button" data-open="brief">
                 Or send a brief

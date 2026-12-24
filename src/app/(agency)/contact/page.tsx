@@ -4,11 +4,12 @@ import ContactDesk from "@/components/contact/ContactDesk";
 import Coverage from "@/components/contact/Coverage";
 import { presales } from "@/content/faq";
 import { site } from "@/content/site";
+import { bookingPath } from "@/content/booking";
 import "./contact.css";
 
 export const metadata = meta(
   "Contact",
-  "Book a free consultation with Devtrel or send a project brief. Choose a call time in your own time zone and get a reply within one business day.",
+  `Send Devtrel a project brief or book a call with our engineers. Pick a call time in your own time zone, or write to us and get a reply within ${site.replyWithin}.`,
 );
 
 const { email, phone, whatsapp, linkedin } = site.channels;
@@ -21,9 +22,10 @@ const channels = [
 
 const options = [
   {
-    href: "#book",
-    name: "Book a free consultation",
-    description: `Choose a ${site.consultation.minutes}-minute call time in your own time zone.`,
+    id: "book",
+    href: bookingPath,
+    name: "Book a call",
+    description: `Pick a time in your own time zone. The first ${site.consultation.minutes}-minute discovery call is free.`,
   },
   {
     href: "#brief",
@@ -47,16 +49,16 @@ export default function Contact() {
       <Intro
         title="Let’s discuss your next project."
         label="Contact Devtrel"
-        copy={`Schedule a free consultation at a time that suits you, or send a project brief if you’d rather start in writing. We reply within ${site.replyWithin}, and nothing you send commits you to anything.`}
-        href="#book"
-        cta="Book a free consultation"
+        copy={`Book a call at a time that suits you, or send a project brief if you’d rather start in writing. We reply within ${site.replyWithin}, and nothing you send commits you to anything.`}
+        href={bookingPath}
+        cta="Book a call"
         secondary={{ href: "#brief", label: "Send a project brief" }}
       >
         <Art name="contact" />
       </Intro>
       <nav className="ct-options" id="start" aria-label="Ways to get in touch">
         {options.map((o, i) => (
-          <a key={o.href} href={o.href} data-scene="reveal">
+          <a key={o.href} id={"id" in o ? o.id : undefined} href={o.href} data-scene="reveal">
             <span>{String(i + 1).padStart(2, "0")}</span>
             <strong>{o.name}</strong>
             <span className="dt-copy">{o.description}</span>

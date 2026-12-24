@@ -1,32 +1,54 @@
-import { meta, Book, Intro, Questions } from "@/components/agency/Book";
+import { preconnect } from "react-dom";
+import { meta, Book, Intro, Notes, Questions } from "@/components/agency/Book";
 import Art from "@/components/agency/Art";
-import BookingSection from "@/components/booking/BookingSection";
+import BookingDesk from "@/components/booking/BookingDesk";
+import { calcom } from "@/content/booking";
 import { presales } from "@/content/faq";
+import { site } from "@/content/site";
 
 export const metadata = meta(
-  "Book a meeting",
-  "Book a free discovery call, a project consultation or a technical meeting with Devtrel. Choose a time in your own time zone. Every meeting runs on Google Meet.",
+  "Book a call",
+  "Book a free 30-minute discovery call, a project consultation or a technical meeting with Devtrel’s engineers. Pick a time in your own time zone; every call runs on Google Meet.",
 );
 
-export default function BookAMeeting() {
+const next = [
+  {
+    name: "A calendar invite",
+    description:
+      "As soon as you book, you get a confirmation email and a calendar invite with the Google Meet link. Reschedule or cancel from that email at any time.",
+  },
+  {
+    name: "We read before we meet",
+    description:
+      "The engineer joining your call reads your answers first, so the time goes on your project instead of introductions.",
+  },
+  {
+    name: "A clear next step",
+    description: `You leave with a suggested first step and what it would involve. If you need anything after the call, we reply within ${site.replyWithin}.`,
+  },
+];
+
+export default function BookACall() {
+  if (calcom.username) preconnect(calcom.origin);
   return (
     <Book
-      active="Book a meeting"
+      active="Book a call"
       invite="Prefer to start in writing?"
       action="Send a project brief"
       href="/contact#brief"
     >
       <Intro
-        label="Book a meeting"
+        label="Book a call"
         title="Talk to the team behind the work."
-        copy="Choose the meeting that fits where you are: a free first conversation, a deeper project consultation or a technical session with our engineers. Pick a time in your own time zone without leaving this page."
+        copy="Two quick steps: choose the call that fits where you are, then pick a time in your own time zone. You get a calendar invite with a Google Meet link straight away."
         href="#booking"
-        cta="Choose a meeting"
-        secondary={{ href: "/contact#brief", label: "Send a project brief instead" }}
+        cta="Choose a call"
+        secondary={{ href: "/contact#brief", label: "Prefer to write? Send a project brief" }}
       >
         <Art name="contact" />
       </Intro>
-      <BookingSection title="Which conversation do you need?" />
+      <BookingDesk />
+      <Notes label="After you book" title="What happens next" items={next} id="next" />
       <Questions id="faq" title="Before you book" items={presales} />
     </Book>
   );

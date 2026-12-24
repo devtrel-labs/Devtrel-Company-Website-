@@ -40,23 +40,23 @@
   font: 610 clamp(1.15rem, 1.55vw, 2.4rem) / 1.18 var(--display);
   letter-spacing: -0.024em;
   padding: 0.58em 0;
-  border-top: 1px solid #10100f33;
+  border-top: 1px solid var(--line-soft);
 }
 .svc-list li:last-child,
 .svc-stack > div:last-child,
 .svc-deliver li:last-child {
-  border-bottom: 1px solid #10100f33;
+  border-bottom: 1px solid var(--line-soft);
 }
 .svc-stack {
   margin: 0;
 }
 .svc-stack > div {
   padding: 0.95em 0;
-  border-top: 1px solid #10100f33;
+  border-top: 1px solid var(--line-soft);
 }
 .svc-stack dt {
   font-size: var(--fine);
-  color: #565650;
+  color: var(--ink-muted);
   margin-bottom: 0.6em;
 }
 .svc-stack dd {
@@ -83,7 +83,7 @@
   grid-template-columns: 2.3em minmax(0, 1fr);
   gap: 0.35em 0.5em;
   padding: 1em 0;
-  border-top: 1px solid #10100f33;
+  border-top: 1px solid var(--line-soft);
 }
 .svc-deliver li:before {
   content: "0" counter(deliverable);
@@ -91,7 +91,7 @@
   font: 560 var(--fine) / 1.6 var(--copy);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
-  color: #565650;
+  color: var(--ink-muted);
 }
 .svc-deliver b {
   font: 630 clamp(1.15rem, 1.5vw, 2.25rem) / 1.15 var(--display);

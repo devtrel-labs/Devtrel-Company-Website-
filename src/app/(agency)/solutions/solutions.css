@@ -16,10 +16,10 @@
 }
 .sol-index li {
   counter-increment: sol;
-  border-top: 1px solid #10100f55;
+  border-top: 1px solid var(--line);
 }
 .sol-index li:last-child {
-  border-bottom: 1px solid #10100f55;
+  border-bottom: 1px solid var(--line);
 }
 .sol-index a {
   display: grid;
@@ -186,7 +186,7 @@
   font-size: clamp(1rem, 1.17vw, 1.65rem);
 }
 .sol-item.dt-sun .sol-measure {
-  border-color: #10100f55;
+  border-color: var(--line);
 }
 .sol-measure span {
   font-weight: 640;

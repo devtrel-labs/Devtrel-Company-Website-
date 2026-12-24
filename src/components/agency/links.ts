@@ -1,7 +1,7 @@
 import { services } from "@/content/services";
 import { solutions } from "@/content/solutions";
 
-export const mainNav = ["Services", "Solutions", "About", "Contact"] as const;
+export const mainNav = ["Home", "Services", "Solutions", "About", "Contact"] as const;
 
 export const directory: [string, [string, string][]][] = [
   [
@@ -19,9 +19,8 @@ export const directory: [string, [string, string][]][] = [
   [
     "Connect",
     [
-      ["Book a meeting", "/book-a-meeting"],
-      ["Book a consultation", "/contact#book"],
-      ["Send a brief", "/contact#brief"],
+      ["Book a call", "/book-a-meeting"],
+      ["Send a project brief", "/contact#brief"],
       ["Privacy", "/privacy"],
       ["Site terms", "/terms"],
     ],

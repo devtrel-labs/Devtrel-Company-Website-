@@ -44,7 +44,7 @@ export default function Handoff() {
           </div>
         </div>
         <div className="case-copy">
-          <h2 id="case-title">Project handoff</h2>
+          <h2 id="case-title" className="eyebrow">Project handoff</h2>
           <p className="case-lead">
             What you <span>get.</span>
           </p>

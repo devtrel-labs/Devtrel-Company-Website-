@@ -47,53 +47,56 @@ function booking(data: Record<string, unknown>, kind: Result["kind"]): Result | 
   };
 }
 
-function prefill(draft: BriefDraft | null) {
+/** Booking question answers for Cal.com, from a sent brief or a service chosen elsewhere. */
+function prefill(draft: Partial<BriefDraft> | null) {
   const config: Record<string, string> = { layout: "month_view", "metadata[source]": "website" };
   if (!draft) return config;
-  const service = serviceOptions.find((o) => draft.services.includes(o.id));
+  const service = serviceOptions.find((o) => draft.services?.includes(o.id));
   const values: Record<string, string> = {
-    name: draft.name,
-    email: draft.email,
-    notes: draft.project,
-    [calcom.fields.company]: draft.company,
+    name: draft.name ?? "",
+    email: draft.email ?? "",
+    notes: draft.project ?? "",
+    [calcom.fields.company]: draft.company ?? "",
     [calcom.fields.service]: service?.name ?? "",
-    [calcom.fields.budget]: label(budgets, draft.budget),
-    [calcom.fields.timeline]: label(timelines, draft.timeline),
+    [calcom.fields.budget]: label(budgets, draft.budget ?? ""),
+    [calcom.fields.timeline]: label(timelines, draft.timeline ?? ""),
   };
   for (const [key, value] of Object.entries(values)) if (value.trim()) config[key] = value.trim();
   return config;
 }
 
-const snapshot = (draft: BriefDraft | null) =>
-  draft && draft.name && draft.email ? JSON.stringify(draft) : "";
+const zoneName = (zone: string) => zone.replace(/_/g, " ");
 
+/** The live Cal.com booker for one meeting type, with its confirmation panel. */
 export default function CalBooking({
-  draft,
-  refill,
+  type,
+  details,
   onUnavailable,
+  onBooked,
 }: {
-  draft: BriefDraft | null;
-  /** Increase to reload the booker with the latest brief details. */
-  refill: number;
+  /** The chosen meeting type slug. Changing it reloads the booker. */
+  type: string;
+  /** Answers to prefill, read once each time the booker loads. */
+  details: Partial<BriefDraft> | null;
   onUnavailable: () => void;
+  onBooked?: () => void;
 }) {
-  const initial = meetingTypes.some((m) => m.slug === calcom.defaultType)
-    ? calcom.defaultType
-    : meetingTypes[0].slug;
-  const [type, setType] = useState(initial);
   const [visible, setVisible] = useState(false);
   const [phase, setPhase] = useState<"waiting" | "loading" | "ready">("waiting");
+  const [slow, setSlow] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
-  const [mount, setMount] = useState(0);
-  const [prefilled, setPrefilled] = useState("");
+  const [zone, setZone] = useState("");
   const stage = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const latest = useRef({ draft, onUnavailable });
-  latest.current = { draft, onUnavailable };
+  const latest = useRef({ details, onUnavailable, onBooked });
+  latest.current = { details, onUnavailable, onBooked };
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
-  const active = meetingTypes.find((m) => m.slug === type)!;
+  const active = meetingTypes.find((m) => m.slug === type) ?? meetingTypes[0];
+
+  // The visitor's time zone differs from the server's, so it is read after mount.
+  useEffect(() => setZone(Intl.DateTimeFormat().resolvedOptions().timeZone), []);
 
   // Load the booker when the section approaches the viewport.
   useEffect(() => {
@@ -112,21 +115,17 @@ export default function CalBooking({
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (refill) setMount((m) => m + 1);
-  }, [refill]);
-
   // Booking events from the embed.
   useEffect(() => {
     const listener: Listener = (event, data) => {
       if (event === "linkReady") setPhase("ready");
       else if (event === "linkFailed") latest.current.onUnavailable();
-      else if (event === "bookingSuccessfulV2") {
-        const next = booking(data, "booked");
-        if (next) setResult(next);
-      } else if (event === "rescheduleBookingSuccessfulV2") {
-        const next = booking(data, "rescheduled");
-        if (next) setResult(next);
+      else if (event === "bookingSuccessfulV2" || event === "rescheduleBookingSuccessfulV2") {
+        const next = booking(data, event === "bookingSuccessfulV2" ? "booked" : "rescheduled");
+        if (next) {
+          setResult(next);
+          latest.current.onBooked?.();
+        }
       } else if (event === "bookingCancelled") {
         const cancelled = (data.booking ?? {}) as Record<string, unknown>;
         setResult((current) => {
@@ -154,6 +153,8 @@ export default function CalBooking({
   useEffect(() => {
     const el = host.current;
     if (!visible || !el) return;
+    setResult(null);
+    setSlow(false);
     if (calFailed(calcom.embedScript)) {
       latest.current.onUnavailable();
       return;
@@ -178,66 +179,63 @@ export default function CalBooking({
         cssVarsPerTheme: { light: calcom.brand },
       });
     }
-    const { draft: current } = latest.current;
-    setPrefilled(snapshot(current));
     cal("inline", {
       elementOrSelector: el,
-      calLink: meetingTypes.find((m) => m.slug === type)!.calLink,
-      config: prefill(current),
+      calLink: active.calLink,
+      config: prefill(latest.current.details),
     });
+    // Offer the Cal.com page itself if the calendar is slow, then fall back if it never loads.
+    const hint = setTimeout(() => {
+      if (phaseRef.current === "loading") setSlow(true);
+    }, calcom.slowAfterMs);
     const timer = setTimeout(() => {
       if (phaseRef.current === "loading") latest.current.onUnavailable();
     }, calcom.loadTimeoutMs);
-    return () => clearTimeout(timer);
-  }, [visible, type, mount]);
-
-  const canRefill = !result && snapshot(draft) !== "" && snapshot(draft) !== prefilled;
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return () => {
+      clearTimeout(hint);
+      clearTimeout(timer);
+    };
+  }, [visible, active.calLink]);
 
   return (
     <>
       <div className="ct-cal-types">
-        <fieldset>
-          <legend>Meeting type</legend>
-          <div className="choices ct-types">
-            {meetingTypes.map((m) => (
-              <label key={m.slug}>
-                <input
-                  type="radio"
-                  name="meeting-type"
-                  value={m.slug}
-                  checked={type === m.slug}
-                  onChange={() => {
-                    setResult(null);
-                    setType(m.slug);
-                  }}
-                />
-                <span>{m.name}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <p className="ct-type-purpose" aria-live="polite">
           <strong>
-            {active.minutes} minutes{active.free ? " · Free" : ""}
+            {active.name} · {active.minutes} minutes{active.free ? " · Free" : ""} · Google Meet
           </strong>
           {active.purpose}
         </p>
-        {canRefill && (
-          <button type="button" className="under" onClick={() => setMount((m) => m + 1)}>
-            Fill in my details from the brief
-          </button>
-        )}
+        <p className="ct-cal-meta">
+          {zone && (
+            <span>
+              Times are shown in your time zone, <b>{zoneName(zone)}</b>. You can change it in the
+              calendar.
+            </span>
+          )}
+          <a className="dt-underline" href="#booking">
+            Change the meeting type
+          </a>
+        </p>
       </div>
       <div className="ct-cal-stage" ref={stage}>
         {result && <Confirmation result={result} zone={zone} panel={panel} />}
         {phase !== "ready" && !result && (
-          <p className="ct-cal-wait" role="status">
-            Loading available times…
-          </p>
+          <div className="ct-cal-wait" role="status">
+            <p>Loading available times…</p>
+            {slow && (
+              <p className="ct-cal-slow">
+                Taking a while?{" "}
+                <a href={active.url} target="_blank" rel="noopener">
+                  Open the {active.name} calendar on Cal.com
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </p>
+            )}
+          </div>
         )}
         <div
-          key={type + ":" + mount}
+          key={active.slug}
           ref={host}
           className="ct-cal-frame"
           data-phase={phase}
@@ -245,7 +243,9 @@ export default function CalBooking({
         />
         <noscript>
           <p className="ct-cal-wait">
-            Online booking needs JavaScript. Send a project brief below and we’ll suggest a time.
+            Online booking needs JavaScript.{" "}
+            <a href={active.url}>Book the {active.name} on Cal.com</a> or send a project brief
+            from the Contact page.
           </p>
         </noscript>
       </div>
@@ -294,7 +294,7 @@ function Confirmation({
         </div>
         <div>
           <dt>Time zone</dt>
-          <dd>{zone.replace(/_/g, " ")}</dd>
+          <dd>{zoneName(zone || Intl.DateTimeFormat().resolvedOptions().timeZone)}</dd>
         </div>
         {result.kind !== "cancelled" && (
           <div>

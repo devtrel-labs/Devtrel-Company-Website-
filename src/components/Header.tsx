@@ -18,23 +18,27 @@ export default function Header({
       <header className={"mast dt-mast" + (service ? " svc-nav" : "")} id="mast">
         <a className="sig" href={home ? "#top" : "/"} aria-label="Devtrel home" />
         <nav id="mainnav" aria-label="Main">
-          {mainNav.map((label) => (
-            <a
-              key={label}
-              href={"/" + label.toLowerCase()}
-              aria-current={label === active ? "page" : undefined}
-            >
-              {label}
-            </a>
-          ))}
+          {mainNav.map((label) => {
+            const isHome = label === "Home";
+            const current = isHome ? home : label === active;
+            return (
+              <a
+                key={label}
+                href={isHome ? (home ? "#top" : "/") : "/" + label.toLowerCase()}
+                aria-current={current ? "page" : undefined}
+              >
+                {label}
+              </a>
+            );
+          })}
         </nav>
         <div className="head-actions">
           <a
-            href={active === "Book a meeting" ? "#booking" : "/book-a-meeting"}
+            href={active === "Book a call" ? "#booking" : "/book-a-meeting"}
             className="primary"
-            aria-current={active === "Book a meeting" ? "page" : undefined}
+            aria-current={active === "Book a call" ? "page" : undefined}
           >
-            Book a meeting
+            Book a call
           </a>
           <button
             className="burger"

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Header from "@/components/Header";
+import { bookingHref, bookingPath } from "@/content/booking";
 import Directory from "./Directory";
 import Motion from "./Motion";
 
@@ -17,8 +18,8 @@ export function Book({
   children,
   service,
   invite = "What are you building?",
-  action = "Book a consultation",
-  href = "/contact#book",
+  action = "Book a call",
+  href = bookingPath,
 }: {
   active: string;
   children: ReactNode;
@@ -35,7 +36,7 @@ export function Book({
         {active !== "Contact" && (
           <section data-scene="reveal" className="dt-end">
             <h2>{invite}</h2>
-            <a className="primary" href={service ? "/contact?service=" + service + "#brief" : href}>
+            <a className="primary" href={service ? bookingHref({ service }) : href}>
               {action}
             </a>
           </section>

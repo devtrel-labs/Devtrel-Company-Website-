@@ -19,7 +19,7 @@ const blueprints = [
 ];
 
 test(
-  "serve the five pages and legal notices, and persist one brief across a retry",
+  "serve the six pages and legal notices, and persist one brief across a retry",
   { timeout: 30000 },
   async (t) => {
     const folder = mkdtempSync(join(tmpdir(), "devtrel-test-"));
@@ -51,6 +51,7 @@ test(
     assert.deepEqual([...routes].sort(), [
       "/",
       "/about",
+      "/book-a-meeting",
       "/contact",
       "/privacy",
       "/services",
@@ -89,11 +90,12 @@ test(
     }
     for (const route of routes) assert.ok(linked.has(route), "Unlinked page " + route);
 
-    // Every page shares the navigation and points visitors to a consultation.
+    // Every page shares the navigation and points visitors to the one booking page.
     for (const [path, body] of pages) {
       for (const label of ["Services", "Solutions", "About", "Contact"])
         assert.match(body, new RegExp(">" + label + "<"), label + " missing from nav on " + path);
-      assert.ok(body.includes("Book a consultation"), "Consultation CTA missing on " + path);
+      assert.ok(body.includes(">Book a call<"), "Booking CTA missing on " + path);
+      assert.doesNotMatch(body, /href="\/contact#book"|<a [^>]*>Book a (?:consultation|meeting)</, "Old booking link on " + path);
       assert.doesNotMatch(
         body,
         /Routecraft|Fieldbook|Sample reviews|Try Split|studio reel|customer testimonials|trusted by|Social media (?:marketing|advertising)|href="\/(?:work|dispatch|standards|process|industries|insights|careers|faq)(?:["/#])/i,
@@ -122,7 +124,7 @@ test(
       "/motion/services/mobile.webp",
       "/motion/word.svg",
       "/_next/static/",
-      'href="/contact#book"',
+      'href="/book-a-meeting?type=discovery-call#schedule"',
     ]) {
       assert.ok(home.includes(expected), "Missing " + expected + " on the home page");
     }
@@ -179,10 +181,26 @@ test(
     for (const expected of ['id="promise"', "Our mission", "Build", "Protect", "Grow"])
       assert.ok(about.includes(expected), "Missing " + expected + " on /about");
 
-    // Contact: structured brief, booking, coverage and pre-sales questions.
+    // Booking page: step 1 (choose a call) and step 2 (pick a time) for all three calls.
+    const book = pages.get("/book-a-meeting");
+    for (const expected of [
+      'id="booking"',
+      'id="schedule"',
+      'id="next"',
+      'id="faq"',
+      'data-type="discovery-call"',
+      'data-type="project-consultation"',
+      'data-type="technical-meeting"',
+      "Step 1 of 2",
+      "Step 2 of 2",
+    ]) {
+      assert.ok(book.includes(expected), "Missing " + expected + " on /book-a-meeting");
+    }
+
+    // Contact: structured brief, a link to the booking page, coverage and pre-sales questions.
     const contact = pages.get("/contact");
     for (const expected of [
-      'id="book"',
+      'id="book" href="/book-a-meeting"',
       'id="brief"',
       'id="hours"',
       'id="faq"',
@@ -208,6 +226,8 @@ test(
       ["/process", "/"],
       ["/careers", "/about"],
       ["/faq", "/contact"],
+      ["/book", "/book-a-meeting"],
+      ["/book-a-call", "/book-a-meeting"],
       ["/services/web-development", "/services"],
       ["/services/social-media-advertising", "/services"],
     ]) {

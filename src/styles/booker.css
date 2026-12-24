@@ -1,0 +1,260 @@
+/* The booking page's step 2: the inline Cal.com booker, its confirmation panel and the manual
+   request picker used when Cal.com is unavailable. Imported by BookingDesk. */
+/* Booking picker */
+.ct-book {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  gap: 6vw;
+  align-items: start;
+  padding: var(--space) var(--gutter);
+  background: var(--paper);
+}
+.ct-book-head {
+  position: sticky;
+  top: calc(var(--nav) + 34px);
+}
+.ct-book-head .dt-copy {
+  margin: 1em 0 1.6em;
+}
+.ct-picker {
+  background: var(--sun);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: clamp(20px, 2.6vw, 52px);
+  display: grid;
+  gap: clamp(20px, 2vw, 36px);
+  min-height: 300px;
+  align-content: start;
+}
+.ct-zone,
+.ct-wait,
+.ct-hint {
+  font-size: clamp(0.95rem, 1.05vw, 1.35rem);
+}
+.ct-picker legend {
+  font-size: clamp(0.95rem, 1.05vw, 1.3rem);
+  font-weight: 600;
+}
+.ct-picker .choices span {
+  background: #fff8;
+  border-color: #10100f40;
+  font-size: clamp(0.9rem, 0.95vw, 1.2rem);
+  min-height: 44px;
+}
+.ct-picker .choices input:checked + span {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sun);
+}
+.ct-times {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+.ct-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  border-top: 1px solid #10100f40;
+  padding-top: clamp(16px, 1.6vw, 30px);
+}
+.ct-chosen p {
+  display: grid;
+  gap: 0.2em;
+}
+.ct-chosen small {
+  font-size: 0.85rem;
+  font-weight: 560;
+}
+.ct-chosen strong {
+  font: 640 clamp(1.15rem, 1.5vw, 2.1rem) / 1.15 var(--display);
+  letter-spacing: -0.015em;
+}
+.ct-picker .primary:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Live Cal.com booker */
+.ct-book-live {
+  row-gap: clamp(28px, 3.5vw, 64px);
+}
+.ct-book-live .ct-book-head {
+  position: static;
+}
+.ct-cal-down {
+  background: var(--sun);
+  border-radius: 6px;
+  padding: 0.85em 1em;
+  font-size: clamp(0.95rem, 1.05vw, 1.3rem);
+  max-width: 34em;
+}
+.ct-cal-types {
+  display: grid;
+  gap: clamp(14px, 1.4vw, 26px);
+  align-content: start;
+  justify-items: start;
+}
+.ct-cal-types legend {
+  font-size: clamp(0.95rem, 1.05vw, 1.3rem);
+  font-weight: 600;
+}
+.ct-types span {
+  font-size: clamp(0.9rem, 1vw, 1.25rem);
+  min-height: 46px;
+}
+.ct-type-purpose {
+  display: grid;
+  gap: 0.25em;
+  font-size: clamp(1rem, 1.17vw, 1.6rem);
+  line-height: 1.4;
+  max-width: 36em;
+}
+.ct-type-purpose strong {
+  font-weight: 620;
+  color: var(--accent-text);
+  font-size: 0.9em;
+}
+.ct-cal-stage {
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  gap: clamp(18px, 2vw, 36px);
+}
+.ct-cal-frame {
+  min-height: 640px;
+  border: 1px solid #10100f24;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+.ct-cal-frame[data-phase="ready"] {
+  min-height: 0;
+  border-color: transparent;
+  background: transparent;
+}
+.ct-cal-frame iframe {
+  display: block;
+  width: 100% !important;
+}
+.ct-cal-wait {
+  position: absolute;
+  top: clamp(24px, 3vw, 60px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(0.95rem, 1.05vw, 1.3rem);
+  pointer-events: none;
+}
+.ct-cal-result {
+  background: var(--sun);
+  border-radius: 10px;
+  padding: clamp(22px, 2.8vw, 56px);
+  display: grid;
+  gap: clamp(14px, 1.4vw, 26px);
+  outline: none;
+}
+.ct-cal-result[data-kind="cancelled"] {
+  background: #ecece6;
+}
+.ct-cal-result .dt-label {
+  margin: 0;
+}
+.dt-book main .ct-cal-result h3 {
+  font-size: clamp(2rem, 3.6vw, 5.4rem);
+}
+.ct-cal-result dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 1em 2em;
+  margin: 0;
+}
+.ct-cal-result dt {
+  font-size: 0.85rem;
+  font-weight: 560;
+  margin-bottom: 0.3em;
+}
+.ct-cal-result dd {
+  margin: 0;
+  font: 620 clamp(1.05rem, 1.35vw, 1.9rem) / 1.25 var(--display);
+  letter-spacing: -0.012em;
+}
+.ct-cal-result dd a,
+.ct-cal-actions a {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.ct-cal-note {
+  font-size: clamp(0.95rem, 1.05vw, 1.35rem);
+}
+.ct-cal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 1.6em;
+  font-weight: 570;
+  font-size: clamp(0.95rem, 1.05vw, 1.35rem);
+}
+@media (min-width: 881px) and (min-aspect-ratio: 9/10) {
+  .ct-book-live {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  }
+}
+@media (max-width: 540px) {
+  .ct-cal-frame {
+    min-height: 760px;
+  }
+  .ct-types {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Step 2 helpers: time zone + change link, the slow-load escape and the brief handoff note. */
+.ct-cal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.4em;
+  font-size: clamp(0.9rem, 0.98vw, 1.25rem);
+  color: var(--ink-muted);
+}
+.ct-cal-slow {
+  margin-top: 0.8em;
+  pointer-events: auto;
+}
+.ct-cal-slow a,
+.ct-cal-prefilled a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ct-cal-prefilled {
+  border-left: 3px solid var(--sun);
+  padding: 0.3em 0 0.3em 0.9em;
+  font-size: clamp(0.95rem, 1.05vw, 1.3rem);
+  line-height: 1.4;
+  max-width: 34em;
+}
+
+@media (max-width: 880px), (max-aspect-ratio: 9/10) {
+  .ct-book {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 60px);
+  }
+  .ct-book-head {
+    position: static;
+  }
+}
+@media (max-width: 540px) {
+  .ct-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .ct-days span {
+    padding-inline: 0.9em 0.5em;
+  }
+  .ct-times {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ct-chosen .primary {
+    width: 100%;
+  }
+}

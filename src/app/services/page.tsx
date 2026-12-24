@@ -153,9 +153,9 @@ export default function ServicesPage() {
             ))}
           </ul>
           <div className="svc-engage-note">
-            <p>Not sure which fits? We’ll suggest one on the consultation call.</p>
-            <a className="primary" href="/contact#book">
-              Book a consultation
+            <p>Not sure which fits? We’ll suggest one on a free discovery call.</p>
+            <a className="primary" href="/book-a-meeting">
+              Book a call
             </a>
           </div>
         </section>
@@ -168,8 +168,8 @@ export default function ServicesPage() {
             we <span>build?</span>
           </h2>
           <div className="svc-act">
-            <a className="primary" href="/contact#book">
-              Book a consultation
+            <a className="primary" href="/book-a-meeting">
+              Book a call
             </a>
             <a className="svc-under" href="/solutions">
               See solution blueprints

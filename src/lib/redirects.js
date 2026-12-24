@@ -10,6 +10,8 @@ export const legacy = /** @type {const} */ ([
   ["/process", "/#process"],
   ["/careers", "/about"],
   ["/faq", "/contact#faq"],
+  ["/book", "/book-a-meeting"],
+  ["/book-a-call", "/book-a-meeting"],
   ["/services/web-development", "/services#service-web"],
   ["/services/mobile-app-development", "/services#service-web"],
   ["/services/ai-automation", "/services#service-ai"],

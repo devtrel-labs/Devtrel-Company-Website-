@@ -17,11 +17,8 @@ export type CalEvent<T = Record<string, unknown>> = {
 };
 
 const failures = new Set<string>();
-const loaded = new Set<string>();
 /** Dispatched on window when the embed script cannot be downloaded. */
 export const failedEvent = "devtrel:cal-failed";
-/** Dispatched on window once the embed script has run. */
-export const readyEvent = "devtrel:cal-ready";
 
 function install(src: string) {
   if (window.Cal) return;
@@ -36,10 +33,6 @@ function install(src: string) {
       script.addEventListener("error", () => {
         failures.add(src);
         window.dispatchEvent(new Event(failedEvent));
-      });
-      script.addEventListener("load", () => {
-        loaded.add(src);
-        window.dispatchEvent(new Event(readyEvent));
       });
       document.head.appendChild(script);
       self.loaded = true;
@@ -75,9 +68,4 @@ export function calNamespace(src: string, namespace: string, origin: string) {
 /** True once the embed script has failed to download. */
 export function calFailed(src: string) {
   return failures.has(src);
-}
-
-/** True once the embed script has run. From then on it handles [data-cal-link] clicks itself. */
-export function calLoaded(src: string) {
-  return loaded.has(src);
 }

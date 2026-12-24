@@ -36,7 +36,7 @@ export default function FAQ() {
     <section className="ask-story" id="faq" aria-labelledby="ask-title">
       <div className="ask-stage">
         <div className="ask-head">
-          <h2 id="ask-title">FAQ</h2>
+          <h2 id="ask-title" className="eyebrow">FAQ</h2>
           <div className="ask-index" role="group" aria-label="Choose a question">
             {questions.map(({ art, question }, index) => (
               <button

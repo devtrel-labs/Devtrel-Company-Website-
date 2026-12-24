@@ -19,7 +19,7 @@
   gap: clamp(28px, 3.4vw, 72px);
 }
 .ab-team li {
-  border-top: 1px solid #10100f55;
+  border-top: 1px solid var(--line);
   padding-top: clamp(18px, 1.8vw, 40px);
   transform: translateY(calc((1 - var(--reveal)) * 3rem));
   opacity: calc(0.14 + var(--reveal) * 0.86);

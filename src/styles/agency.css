@@ -264,7 +264,7 @@
   object-position: left;
 }
 .dt-notes article {
-  border-top: 1px solid #10100f55;
+  border-top: 1px solid var(--line);
   padding: 2.3vw 0 4.5vw;
 }
 .dt-notes article:last-child {
@@ -311,10 +311,10 @@
   color: var(--sun);
 }
 .dt-questions details {
-  border-top: 1px solid #10100f55;
+  border-top: 1px solid var(--line);
 }
 .dt-questions details:last-child {
-  border-bottom: 1px solid #10100f55;
+  border-bottom: 1px solid var(--line);
 }
 .dt-questions details p {
   padding: 0 0 1.8em;

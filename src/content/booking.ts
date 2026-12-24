@@ -2,10 +2,11 @@
 // Google Calendar conflict checks, Google Meet links, emails, rescheduling and cancellation.
 // The website only embeds the booking page and shows the result.
 //
-// The booking links live in bookingEvents below. The popup buttons always use them. Set
-// NEXT_PUBLIC_CALCOM_USERNAME before building to also switch the Contact page from the manual
-// request picker to the live inline Cal.com booker. These values are public by design: they are the
-// same as the booking page URL. Never put API keys or webhook secrets in NEXT_PUBLIC_ variables.
+// Every booking call to action on the site leads to one page, /book-a-meeting (see bookingHref).
+// There the visitor picks one of the bookingEvents below, then a time in the inline Cal.com
+// booker. Set NEXT_PUBLIC_CALCOM_USERNAME before building to switch that page from the manual
+// request picker to the live booker. These values are public by design: they are the same as the
+// booking page URL. Never put API keys or webhook secrets in NEXT_PUBLIC_ variables.
 
 const value = (v: string | undefined) => (v ?? "").trim();
 const origin = value(process.env.NEXT_PUBLIC_CALCOM_ORIGIN) || "https://cal.com";
@@ -25,10 +26,10 @@ export const calcom = {
       : origin.replace("://cal.", "://app.cal.")) + "/embed/embed.js",
   /** How long to wait for the booker before falling back to the manual request picker. */
   loadTimeoutMs: Number(process.env.NEXT_PUBLIC_CALCOM_LOAD_TIMEOUT_MS) || 15000,
-  /** Embed namespace of the inline booker on the Contact page. */
+  /** How long the booker can load before the page offers a direct link to the Cal.com page. */
+  slowAfterMs: 6000,
+  /** Embed namespace of the inline booker on the booking page. */
   namespace: "devtrel",
-  /** Embed namespace of the popup buttons, kept apart so their events never reach the inline booker. */
-  popupNamespace: "devtrel-popup",
   /** Brand colours for the booker, matching the site's --ink and --sun. */
   brand: { "cal-brand": "#10100f", "cal-brand-text": "#ffca0a" },
   /**
@@ -44,6 +45,10 @@ export type BookingEvent = {
   id: string;
   title: string;
   description: string;
+  /** Who the call suits, so visitors can choose without guessing. */
+  fit: string;
+  /** Optional short tag on the card, e.g. "Start here". */
+  badge?: string;
   /**
    * Default length, shown on the page only. Cal.com's event type setting is the source of truth.
    * Checked against Cal.com's public event types for devtrel-team on 2026-12-20.
@@ -65,6 +70,8 @@ export const bookingEvents: readonly BookingEvent[] = [
     title: "Free Discovery Call",
     description:
       "Tell us about your business, your goals and what you want to build. No commitment, just a focused first conversation.",
+    fit: "You’re new to Devtrel or still shaping the idea.",
+    badge: "Start here",
     minutes: 30,
     otherMinutes: [15, 20],
     url: "https://cal.com/devtrel-team/discovery-call",
@@ -77,6 +84,7 @@ export const bookingEvents: readonly BookingEvent[] = [
     title: "Project Consultation",
     description:
       "Go deeper on a new product or the next stage of an existing one: scope, priorities, budget, timeline and the right way to work together.",
+    fit: "You have a project in mind and want to agree on scope and next steps.",
     minutes: 60,
     otherMinutes: [30, 120],
     url: "https://cal.com/devtrel-team/project-consultation",
@@ -88,6 +96,7 @@ export const bookingEvents: readonly BookingEvent[] = [
     title: "Technical Meeting",
     description:
       "Work through architecture, integrations, technical challenges and feasibility with our engineers.",
+    fit: "Your team needs answers on architecture, integrations or feasibility.",
     minutes: 60,
     otherMinutes: [120, 150, 240],
     url: "https://cal.com/devtrel-team/technical-meeting",
@@ -99,10 +108,11 @@ export const bookingEvents: readonly BookingEvent[] = [
 /** The Cal.com link for the embed: the URL's path without the leading slash, e.g. "devtrel-team/discovery-call". */
 export const calLinkOf = (url: string) => new URL(url).pathname.replace(/^\/+|\/+$/g, "");
 
-/** The meeting types offered by the inline booker on the Contact page. */
+/** The meeting types offered by the inline booker on the booking page. */
 export type MeetingType = {
   slug: string;
   calLink: string;
+  url: string;
   name: string;
   minutes: number;
   purpose: string;
@@ -112,11 +122,36 @@ export type MeetingType = {
 export const meetingTypes: readonly MeetingType[] = bookingEvents.map((e) => ({
   slug: e.id,
   calLink: calLinkOf(e.url),
+  url: e.url,
   name: e.title,
   minutes: e.minutes,
   purpose: e.description,
   free: e.free,
 }));
+
+/** True when `slug` names one of the meeting types above. */
+export const isMeetingType = (slug: unknown): slug is string =>
+  typeof slug === "string" && meetingTypes.some((m) => m.slug === slug);
+
+/** The meeting type selected when nothing else is asked for. */
+export const defaultMeetingType = isMeetingType(calcom.defaultType)
+  ? calcom.defaultType
+  : meetingTypes[0].slug;
+
+/** The one booking page. Every "Book a call" link on the site uses this. */
+export const bookingPath = "/book-a-meeting";
+
+/**
+ * A link to the booking page. With a meeting type, it opens on the calendar for that type; a
+ * service id ("web", "ai", "security", "growth") prefills the service booking question.
+ */
+export function bookingHref({ type, service }: { type?: string; service?: string } = {}) {
+  const query = new URLSearchParams();
+  if (type) query.set("type", type);
+  if (service) query.set("service", service);
+  const search = query.toString();
+  return bookingPath + (search ? "?" + search : "") + (type ? "#schedule" : "");
+}
 
 /** Cal.com pages for managing a booking, linked from the confirmation panel. */
 export const manageLinks = (uid: string) => ({

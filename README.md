@@ -6,7 +6,7 @@ The Golden Yellow website for DevTrel Technologies uses the Next.js App Router, 
 
 ## Page guide
 
-The public sitemap covers five pages plus the privacy notice and site terms. The header menu shows Services, Solutions, About and Contact, and every page ends with a **Book a consultation** call to action.
+The public sitemap covers six pages plus the privacy notice and site terms. The header menu shows Services, Solutions, About and Contact. Every booking button on the site says **Book a call** and leads to one page, `/book-a-meeting`.
 
 | Page | Goal | Content and editing |
 | --- | --- | --- |
@@ -14,11 +14,12 @@ The public sitemap covers five pages plus the privacy notice and site terms. The
 | Services `/services` | Detail the four service lines: tech stack, sample deliverables and engagement models. | All copy in `src/content/services.ts` (`pillars`, `services`, `engagements`). Page in `src/app/services/`, interactive samples in `src/components/agency/ServiceLab.tsx`. |
 | Solutions `/solutions` | Solution blueprints as Problem → System → Outcome. | `src/content/solutions.ts`. When a pilot project wraps up, replace a blueprint and set `kind: "case-study"`. |
 | About `/about` | Mission, brand promise and team portfolios. | `src/app/(agency)/about/`. Add people to `src/content/team.ts`. The team section stays hidden while the list is empty. |
-| Contact `/contact` | Qualified inquiries: structured brief, consultation booking, direct channels, time zone coverage and pre-sales FAQs. | Business details in `src/content/site.ts`, FAQs in `src/content/faq.ts`, components in `src/components/contact/`. |
+| Book a call `/book-a-meeting` | The one place to book: step 1 chooses the call, step 2 picks a time in the live booker. | Meeting types in `src/content/booking.ts`, components in `src/components/booking/`. |
+| Contact `/contact` | Written inquiries: structured brief, a link to the booking page, direct channels, time zone coverage and pre-sales FAQs. | Business details in `src/content/site.ts`, FAQs in `src/content/faq.ts`, components in `src/components/contact/`. |
 | Privacy, Terms | Site notices. | `src/components/agency/Policy.tsx`. |
 | Shared elements | Navigation, sections, scroll behavior. | `src/components/agency/links.ts`, `Book.tsx`, `Motion.tsx` and `src/styles/`. |
 
-Use `/contact?service=web#brief` to preselect a service (`web`, `ai`, `security` or `growth`). The visitor can still edit the choice. The artwork in `public/agency/` is ready to use. The optional Blender files under `tools/agency/` use macOS font paths. Update those paths to regenerate the artwork on another platform.
+Use `/contact?service=web#brief` to preselect a service in the brief (`web`, `ai`, `security` or `growth`). On the booking page, `?type=` preselects the call (`discovery-call`, `project-consultation` or `technical-meeting`) and `?service=` prefills the service booking question, for example `/book-a-meeting?type=technical-meeting&service=ai#schedule`. Build these links with `bookingHref()` from `src/content/booking.ts`. `/book` and `/book-a-call` redirect to the booking page. The visitor can still change every choice. The artwork in `public/agency/` is ready to use. The optional Blender files under `tools/agency/` use macOS font paths. Update those paths to regenerate the artwork on another platform.
 
 ### Before launch: fill in `src/content/site.ts`
 
@@ -35,17 +36,17 @@ The budget ranges in the brief are in US dollars. Change the labels in `src/cont
 
 ## Online booking (Cal.com, Google Calendar and Google Meet)
 
-The Contact page books consultations through Cal.com's official embed. Cal.com's native integrations do the rest: it reads your Google Calendar to hide busy times and prevent double bookings, writes confirmed bookings to the calendar with the client's details, creates the Google Meet link, sends confirmation and reminder emails to both sides, and handles rescheduling and cancellation (which frees the slot). The website builds no calendar or Meet logic of its own and never sees Google credentials.
+The booking page (`/book-a-meeting`) books calls through Cal.com's official inline embed. There are no booking popups: the home page cards and every **Book a call** button link to this page, already set to the chosen call. Cal.com's native integrations do the rest: it reads your Google Calendar to hide busy times and prevent double bookings, writes confirmed bookings to the calendar with the client's details, creates the Google Meet link, sends confirmation and reminder emails to both sides, and handles rescheduling and cancellation (which frees the slot). The website builds no calendar or Meet logic of its own and never sees Google credentials.
 
 | Situation | What visitors see |
 | --- | --- |
 | `NEXT_PUBLIC_CALCOM_USERNAME` is empty | The manual "request a time" picker. It's a request, not a reservation, so confirm each one by email. |
-| Cal.com is configured | A meeting type selector and the live Cal.com booker. Times use the visitor's time zone, which Cal.com detects and lets them change. |
+| Cal.com is configured | Step 1: three call cards (**Choose this call**). Step 2: the live Cal.com booker for the chosen call. Times use the visitor's time zone, which Cal.com detects and lets them change. If the calendar takes more than 6 s, a link to the same call on Cal.com appears. |
 | Cal.com is configured but fails to load (script blocked, link error or no response within 15 s) | A short notice, then the manual picker. Briefs keep working. |
 
-After Cal.com reports a booking, the page shows a confirmation with the date, time, time zone, the Google Meet link when Cal.com provides it, and links to reschedule or cancel. A booking that needs approval shows as **requested**, not booked. If a visitor starts the project brief first, **Fill in my details from the brief** (or **Book a call about this brief** after sending it) reloads the booker with their name, email, company, service, budget, timeline and description already filled in.
+After Cal.com reports a booking, the page shows a confirmation with the date, time, time zone, the Google Meet link when Cal.com provides it, and links to reschedule or cancel. A booking that needs approval shows as **requested**, not booked. After a visitor sends a project brief on the Contact page, **Book a call about this brief** opens the booking page on the Project Consultation with their name, email, company, service, budget, timeline and description already filled in. The details travel in the tab's `sessionStorage`, never in the URL, and are cleared once the booking is made (`src/lib/brief-handoff.ts`).
 
-The code is in `src/components/contact/CalBooking.tsx` (booker and confirmation), `src/lib/cal-embed.ts` (Cal.com's loader) and `src/content/booking.ts` (configuration and meeting types).
+The code is in `src/components/booking/` (`BookingDesk.tsx` runs the two steps, `CalBooking.tsx` the booker and confirmation, `ManualBooking.tsx` the fallback picker), `src/lib/cal-embed.ts` (Cal.com's loader) and `src/content/booking.ts` (configuration and meeting types). Styles are in `src/styles/booking.css` (cards) and `src/styles/booker.css` (step 2).
 
 ### 1. Set up Cal.com
 
@@ -53,14 +54,13 @@ The code is in `src/components/contact/CalBooking.tsx` (booker and confirmation)
 2. Under **Settings > Calendars**, connect Google Calendar with the Workspace account. Turn on conflict checking for every calendar that should block time, and choose the calendar where new bookings are added.
 3. Under **Settings > Conferencing**, install **Google Meet** and set it as the default.
 4. Under **Availability**, set your working hours and time zone. The page never hardcodes availability. Cal.com is the source of truth.
-5. Create four event types. Use these slugs, or change `meetingTypes` in `src/content/booking.ts` to match yours:
+5. Create three event types. The site links to them by the full URLs in `bookingEvents` in `src/content/booking.ts`; change those URLs if your slugs or username differ:
 
    | Event type | Slug | Length |
    | --- | --- | --- |
-   | Free Discovery Call | `discovery-call` | 30 min |
-   | Technical Consultation | `technical-consultation` | 30 min |
-   | Project Discussion | `project-discussion` | 30 min |
-   | Existing Client Meeting | `client-meeting` | 30 min |
+   | Free Discovery Call | `discovery-call` | 30 min (also 15 or 20) |
+   | Project Consultation | `project-consultation` | 60 min (also 30 or 120) |
+   | Technical Meeting | `technical-meeting` | 60 min (also 120, 150 or 240) |
 
    In each one, set **Location** to Google Meet, and under **Limits** set a buffer (for example 10 minutes before and after) and a minimum notice (for example 12 hours). Turn on **Requires confirmation** if you want to approve bookings first.
 6. In each event type's **Advanced > Booking questions**, keep Name, Email and Additional notes, and add these questions. The **identifier** must match `calcom.fields` in `src/content/booking.ts`, and select options must use exactly these labels so the brief can prefill them:

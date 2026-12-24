@@ -1,8 +1,8 @@
 .make-story,
 .case-story,
 .ask-story {
-  --gold: #ffca0a;
-  --carbon: #10100f;
+  --gold: var(--sun);
+  --carbon: var(--ink);
   --gutter: var(--edge, var(--pad, 4vw));
   --pad-top: clamp(76px, 10svh, 165px);
   position: relative;
@@ -26,24 +26,7 @@
   align-items: center;
   justify-content: space-between;
 }
-.make-head h2,
-.case-copy h2,
-.ask-head h2 {
-  font: 580 clamp(1.04rem, 1.32vw, 1.95rem)/1.08 var(--copy);
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  letter-spacing: -0.035em;
-}
-.make-head h2:before,
-.case-copy h2:before,
-.ask-head h2:before {
-  content: "";
-  background: var(--gold);
-  height: 0.87em;
-  width: 0.87em;
-  border-radius: 50%;
-}
+/* Section labels use the shared .eyebrow class (main.css). */
 
 .make-markers,
 .ask-index,

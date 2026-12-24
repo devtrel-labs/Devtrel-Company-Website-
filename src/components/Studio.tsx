@@ -2,7 +2,7 @@ export default function Studio() {
   return (
     <section className="studio" id="studio">
       <div className="studio-head">
-        <h2>The studio</h2>
+        <h2 className="eyebrow">The studio</h2>
         <p>
           Talk to the people doing the work<span>.</span>
         </p>

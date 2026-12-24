@@ -8,6 +8,11 @@
   --signal: var(--sun);
   --on-signal: var(--ink);
   --accent-text: #7f5300;
+  /* Neutrals on paper: body text, secondary text, and hairline rules. */
+  --ink-body: #2c2c29;
+  --ink-muted: #565650;
+  --line: #10100f55;
+  --line-soft: #10100f33;
   font:
     460 100%/1.38 "Schibsted Grotesk",
     Helvetica,
@@ -288,24 +293,21 @@ h4 {
     transform: scaleY(1.06);
   }
 }
-.cap-heading h2,
-.studio-head h2 {
-  font-size: clamp(1.08rem, 1.3vw, 1.8rem);
-  letter-spacing: -0.032em;
-  font-weight: 545;
+/* Section label: yellow dot + small heading. Shared by every section head. */
+.eyebrow {
   display: flex;
   align-items: center;
   gap: 0.76em;
-  line-height: 1.12;
+  font: 545 clamp(1.08rem, 1.3vw, 1.8rem)/1.12 var(--copy);
+  letter-spacing: -0.032em;
 }
-.cap-heading h2:before,
-.studio-head h2:before {
+.eyebrow:before {
   content: "";
-  display: inline-block;
+  flex: none;
   width: 0.9em;
   height: 0.9em;
-  background: var(--sun);
   border-radius: 50%;
+  background: var(--sun);
 }
 .closer .primary {
   background: var(--sun);

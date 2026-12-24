@@ -1,4 +1,5 @@
-// End-to-end test of the Contact page booking flow in a real browser (Edge or Chrome, headless).
+// End-to-end test of the booking flow (/book-a-meeting, and the brief handoff from /contact) in a
+// real browser (Edge or Chrome, headless).
 //
 // It builds the site with a test Cal.com username into .next-e2e, then serves it. Requests to
 // the Cal.com embed script are intercepted and answered with a stand-in that implements the
@@ -93,7 +94,7 @@ function cdp(url) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test(
-  "Contact page booking flow",
+  "Booking flow",
   { skip: !browser && "No Edge or Chrome found", timeout: 600000 },
   async (t) => {
     const root = process.cwd();
@@ -191,7 +192,14 @@ test(
       }
       assert.fail("Timed out waiting for " + what);
     }
-    async function open({ as = "ok", zone = "America/New_York", width = 1440, height = 900 } = {}) {
+    async function open({
+      as = "ok",
+      zone = "America/New_York",
+      width = 1440,
+      height = 900,
+      path = "/book-a-meeting",
+      clear = true,
+    } = {}) {
       mode = as;
       await page.send("Emulation.setTimezoneOverride", { timezoneId: zone });
       await page.send("Emulation.setDeviceMetricsOverride", {
@@ -200,12 +208,14 @@ test(
         deviceScaleFactor: 1,
         mobile: width < 700,
       });
-      await page.send("Page.navigate", { url: origin + "/contact" });
+      // Forget a brief handed over by an earlier test (no storage on about:blank).
+      if (clear) await evaluate("try { sessionStorage.clear() } catch {}");
+      await page.send("Page.navigate", { url: origin + path });
       await waitFor(
-        "document.readyState === 'complete' && document.querySelector('#book')",
+        "document.readyState === 'complete' && document.querySelector('#schedule')",
         "page",
       );
-      await evaluate("document.querySelector('#book').scrollIntoView()");
+      await evaluate("document.querySelector('#schedule').scrollIntoView()");
     }
     // Optional screenshots for a visual check: set E2E_SHOTS to a folder.
     async function shot(name, selector) {
@@ -234,7 +244,12 @@ test(
       videoCallUrl: "https://meet.google.com/abc-defg-hij",
     };
 
-    await t.test("loads the Cal.com booker for the default meeting type", async () => {
+    const pressed = () =>
+      evaluate(
+        "[...document.querySelectorAll('.bk-card button[aria-pressed=true]')].map(b => b.dataset.type)",
+      );
+
+    await t.test("step 1 offers three calls and step 2 loads the booker for the default", async () => {
       await open();
       await waitFor("window.__calStub?.inline.length === 1", "inline booker");
       const stubState = await evaluate("JSON.parse(JSON.stringify(window.__calStub))");
@@ -243,21 +258,43 @@ test(
       assert.equal(stubState.ui[0].theme, "light");
       await waitFor("document.querySelector('.ct-cal-frame[data-phase=ready]')", "ready state");
       assert.equal(
-        await evaluate("document.querySelectorAll('input[name=meeting-type]').length"),
+        await evaluate("document.querySelectorAll('#booking .bk-card button[data-type]').length"),
         3,
       );
-      assert.match(await text(".ct-type-purpose"), /30 minutes · Free/);
+      assert.deepEqual(await pressed(), ["discovery-call"]);
+      assert.match(await text(".ct-type-purpose"), /Free Discovery Call · 30 minutes · Free/);
+      assert.match(await text(".ct-cal-meta"), /America\/New York/);
       assert.equal(await evaluate("!!document.querySelector('.ct-picker')"), false);
+      assert.equal(await evaluate("!!document.querySelector('#brief')"), false);
+      await shot("book-step1", "#booking");
     });
 
-    await t.test("switching meeting type reloads the booker for that event type", async () => {
-      await evaluate("document.querySelector('input[value=technical-meeting]').click()");
+    await t.test("choosing a call reloads the booker and keeps the choice in the URL", async () => {
+      await evaluate("document.querySelector('.bk-card button[data-type=technical-meeting]').click()");
       await waitFor("window.__calStub.inline.length === 2", "second booker");
       assert.equal(
         await evaluate("window.__calStub.inline[1].calLink"),
         "devtrel-team/technical-meeting",
       );
       assert.equal(await evaluate("document.querySelectorAll('.stub-booker').length"), 1);
+      assert.deepEqual(await pressed(), ["technical-meeting"]);
+      assert.equal(await evaluate("location.search"), "?type=technical-meeting");
+      assert.equal(await evaluate("location.hash"), "#schedule");
+      assert.match(await text(".ct-type-purpose"), /Technical Meeting · 60 minutes/);
+    });
+
+    await t.test("links can preselect the call and the service question", async () => {
+      await open({ path: "/book-a-meeting?type=project-consultation&service=ai" });
+      await waitFor("window.__calStub?.inline.length === 1", "booker");
+      const first = await evaluate("JSON.parse(JSON.stringify(window.__calStub.inline[0]))");
+      assert.equal(first.calLink, "devtrel-team/project-consultation");
+      assert.equal(first.config.service, "AI Automation");
+      assert.deepEqual(await pressed(), ["project-consultation"]);
+      await open({ path: "/book-a-meeting?type=nonsense&service=nonsense" });
+      await waitFor("window.__calStub?.inline.length === 1", "booker");
+      const second = await evaluate("JSON.parse(JSON.stringify(window.__calStub.inline[0]))");
+      assert.equal(second.calLink, "devtrel-team/discovery-call");
+      assert.equal(second.config.service, undefined);
     });
 
     await t.test(
@@ -381,9 +418,18 @@ test(
       });
     }
 
-    await t.test("brief details prefill the booker and the brief still submits", async () => {
-      await open();
-      await waitFor("window.__calStub?.inline.length === 1", "booker");
+    await t.test("a brief sent on Contact carries over to the booking page", async () => {
+      mode = "ok";
+      await page.send("Page.navigate", { url: origin + "/contact" });
+      await waitFor(
+        "document.readyState === 'complete' && document.querySelector('#brief form')",
+        "contact page",
+      );
+      assert.equal(await evaluate("!!document.querySelector('.ct-cal-frame')"), false);
+      assert.equal(
+        await evaluate("document.querySelector('#book').getAttribute('href')"),
+        "/book-a-meeting",
+      );
       await evaluate(`(() => {
       const form = document.querySelector('#brief form');
       const set = (el, v) => {
@@ -399,42 +445,16 @@ test(
       set(form.querySelector('[name=timeline]'), '1-3-months');
       set(form.querySelector('[name=project]'), 'Automate our inbound sales inquiries.');
     })()`);
-      await waitFor(
-        "[...document.querySelectorAll('.ct-cal-types button')].some(b => /from the brief/.test(b.textContent))",
-        "prefill button",
-      );
-      await evaluate(
-        "[...document.querySelectorAll('.ct-cal-types button')].find(b => /from the brief/.test(b.textContent)).click()",
-      );
-      await waitFor("window.__calStub.inline.length === 2", "prefilled booker");
-      const config = await evaluate("window.__calStub.inline[1].config");
-      assert.deepEqual(
-        { ...config },
-        {
-          layout: "month_view",
-          "metadata[source]": "website",
-          name: "Pat Example",
-          email: "pat@example.test",
-          notes: "Automate our inbound sales inquiries.",
-          company: "Example Co",
-          service: "AI Automation",
-          budget: "$15k–$50k",
-          timeline: "In 1–3 months",
-        },
-      );
-
       await evaluate("document.querySelector('#brief button[type=submit]').click()");
       await waitFor(
-        "/Inquiry received/.test(document.querySelector('#brief .success')?.innerText)",
+        "document.querySelector('#brief .success:not([hidden]) a.primary')",
         "brief sent",
       );
+      assert.match(await text("#brief .success"), /Inquiry received/);
       const after = await evaluate(
-        "[...document.querySelectorAll('#brief .success button')].map(b => b.textContent)",
+        "[...document.querySelectorAll('#brief .success :is(a, button)')].map(b => b.textContent)",
       );
       assert.deepEqual(after, ["Book a call about this brief", "Write another brief"]);
-      await evaluate("document.querySelector('#brief .success .primary').click()");
-      await waitFor("window.__calStub.inline.length === 3", "booker after brief");
-      assert.equal(await evaluate("window.__calStub.inline[2].config.email"), "pat@example.test");
       const db = new DatabaseSync(dbPath, { readOnly: true });
       try {
         const row = db.prepare("SELECT name, services, budget, call_at FROM inquiries").get();
@@ -445,6 +465,33 @@ test(
       } finally {
         db.close();
       }
+      // The link carries no personal details; they travel in sessionStorage.
+      const href = await evaluate("document.querySelector('#brief .success a.primary').href");
+      assert.equal(href, origin + "/book-a-meeting?type=project-consultation#schedule");
+      await evaluate("document.querySelector('#brief .success a.primary').click()");
+      await waitFor(
+        "location.pathname === '/book-a-meeting' && window.__calStub?.inline.length === 1",
+        "booker after brief",
+      );
+      const first = await evaluate("JSON.parse(JSON.stringify(window.__calStub.inline[0]))");
+      assert.equal(first.calLink, "devtrel-team/project-consultation");
+      assert.deepEqual(first.config, {
+        layout: "month_view",
+        "metadata[source]": "website",
+        name: "Pat Example",
+        email: "pat@example.test",
+        notes: "Automate our inbound sales inquiries.",
+        company: "Example Co",
+        service: "AI Automation",
+        budget: "$15k–$50k",
+        timeline: "In 1–3 months",
+      });
+      assert.match(await text(".ct-cal-prefilled"), /from your project brief/);
+      await shot("book-prefilled", "#schedule");
+      // The details are kept until a booking is made, then forgotten.
+      await emit("bookingSuccessfulV2", booked);
+      await waitFor("document.querySelector('.ct-cal-result')", "confirmation");
+      assert.equal(await evaluate("sessionStorage.length"), 0);
     });
 
     for (const [label, width, height] of [

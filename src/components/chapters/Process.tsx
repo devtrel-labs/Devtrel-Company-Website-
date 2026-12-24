@@ -38,7 +38,7 @@ export default function Process() {
     <section id="process" className="make-story" aria-labelledby="make-title">
       <div className="make-stage">
         <header className="make-head">
-          <h2 id="make-title">Our process</h2>
+          <h2 id="make-title" className="eyebrow">Our process</h2>
           <a className="under" href="/services#engagement">
             See how we work together
           </a>
