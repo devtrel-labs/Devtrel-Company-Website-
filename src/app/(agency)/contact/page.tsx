@@ -9,7 +9,7 @@ import "./contact.css";
 
 export const metadata = meta(
   "Contact",
-  `Send Devtrel a project brief or book a call with our engineers. Pick a call time in your own time zone, or write to us and get a reply within ${site.replyWithin}.`,
+  `Send Devtrel a project brief or book a meeting with our engineers. Pick a call time in your own time zone, or write to us and get a reply within ${site.replyWithin}.`,
 );
 
 const { email, phone, whatsapp, linkedin } = site.channels;
@@ -24,7 +24,7 @@ const options = [
   {
     id: "book",
     href: bookingPath,
-    name: "Book a call",
+    name: "Book a meeting",
     description: `Pick a time in your own time zone. The first ${site.consultation.minutes}-minute discovery call is free.`,
   },
   {
@@ -49,9 +49,9 @@ export default function Contact() {
       <Intro
         title="Let’s discuss your next project."
         label="Contact Devtrel"
-        copy={`Book a call at a time that suits you, or send a project brief if you’d rather start in writing. We reply within ${site.replyWithin}, and nothing you send commits you to anything.`}
+        copy={`Book a meeting at a time that suits you, or send a project brief if you’d rather start in writing. We reply within ${site.replyWithin}, and nothing you send commits you to anything.`}
         href={bookingPath}
-        cta="Book a call"
+        cta="Book a meeting"
         secondary={{ href: "#brief", label: "Send a project brief" }}
       >
         <Art name="contact" />

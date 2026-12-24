@@ -454,7 +454,7 @@ test(
       const after = await evaluate(
         "[...document.querySelectorAll('#brief .success :is(a, button)')].map(b => b.textContent)",
       );
-      assert.deepEqual(after, ["Book a call about this brief", "Write another brief"]);
+      assert.deepEqual(after, ["Book a meeting about this brief", "Write another brief"]);
       const db = new DatabaseSync(dbPath, { readOnly: true });
       try {
         const row = db.prepare("SELECT name, services, budget, call_at FROM inquiries").get();

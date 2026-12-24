@@ -6,7 +6,7 @@ The Golden Yellow website for DevTrel Technologies uses the Next.js App Router, 
 
 ## Page guide
 
-The public sitemap covers six pages plus the privacy notice and site terms. The header menu shows Services, Solutions, About and Contact. Every booking button on the site says **Book a call** and leads to one page, `/book-a-meeting`.
+The public sitemap covers six pages plus the privacy notice and site terms. The header menu shows Services, Solutions, About and Contact. Every booking button on the site says **Book a meeting** and leads to one page, `/book-a-meeting`.
 
 | Page | Goal | Content and editing |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ The public sitemap covers six pages plus the privacy notice and site terms. The 
 | Services `/services` | Detail the four service lines: tech stack, sample deliverables and engagement models. | All copy in `src/content/services.ts` (`pillars`, `services`, `engagements`). Page in `src/app/services/`, interactive samples in `src/components/agency/ServiceLab.tsx`. |
 | Solutions `/solutions` | Solution blueprints as Problem → System → Outcome. | `src/content/solutions.ts`. When a pilot project wraps up, replace a blueprint and set `kind: "case-study"`. |
 | About `/about` | Mission, brand promise and team portfolios. | `src/app/(agency)/about/`. Add people to `src/content/team.ts`. The team section stays hidden while the list is empty. |
-| Book a call `/book-a-meeting` | The one place to book: step 1 chooses the call, step 2 picks a time in the live booker. | Meeting types in `src/content/booking.ts`, components in `src/components/booking/`. |
+| Book a meeting `/book-a-meeting` | The one place to book: step 1 chooses the call, step 2 picks a time in the live booker. | Meeting types in `src/content/booking.ts`, components in `src/components/booking/`. |
 | Contact `/contact` | Written inquiries: structured brief, a link to the booking page, direct channels, time zone coverage and pre-sales FAQs. | Business details in `src/content/site.ts`, FAQs in `src/content/faq.ts`, components in `src/components/contact/`. |
 | Privacy, Terms | Site notices. | `src/components/agency/Policy.tsx`. |
 | Shared elements | Navigation, sections, scroll behavior. | `src/components/agency/links.ts`, `Book.tsx`, `Motion.tsx` and `src/styles/`. |
@@ -36,7 +36,7 @@ The budget ranges in the brief are in US dollars. Change the labels in `src/cont
 
 ## Online booking (Cal.com, Google Calendar and Google Meet)
 
-The booking page (`/book-a-meeting`) books calls through Cal.com's official inline embed. There are no booking popups: the home page cards and every **Book a call** button link to this page, already set to the chosen call. Cal.com's native integrations do the rest: it reads your Google Calendar to hide busy times and prevent double bookings, writes confirmed bookings to the calendar with the client's details, creates the Google Meet link, sends confirmation and reminder emails to both sides, and handles rescheduling and cancellation (which frees the slot). The website builds no calendar or Meet logic of its own and never sees Google credentials.
+The booking page (`/book-a-meeting`) books calls through Cal.com's official inline embed. There are no booking popups: the home page cards and every **Book a meeting** button link to this page, already set to the chosen call. Cal.com's native integrations do the rest: it reads your Google Calendar to hide busy times and prevent double bookings, writes confirmed bookings to the calendar with the client's details, creates the Google Meet link, sends confirmation and reminder emails to both sides, and handles rescheduling and cancellation (which frees the slot). The website builds no calendar or Meet logic of its own and never sees Google credentials.
 
 | Situation | What visitors see |
 | --- | --- |
@@ -44,7 +44,7 @@ The booking page (`/book-a-meeting`) books calls through Cal.com's official inli
 | Cal.com is configured | Step 1: three call cards (**Choose this call**). Step 2: the live Cal.com booker for the chosen call. Times use the visitor's time zone, which Cal.com detects and lets them change. If the calendar takes more than 6 s, a link to the same call on Cal.com appears. |
 | Cal.com is configured but fails to load (script blocked, link error or no response within 15 s) | A short notice, then the manual picker. Briefs keep working. |
 
-After Cal.com reports a booking, the page shows a confirmation with the date, time, time zone, the Google Meet link when Cal.com provides it, and links to reschedule or cancel. A booking that needs approval shows as **requested**, not booked. After a visitor sends a project brief on the Contact page, **Book a call about this brief** opens the booking page on the Project Consultation with their name, email, company, service, budget, timeline and description already filled in. The details travel in the tab's `sessionStorage`, never in the URL, and are cleared once the booking is made (`src/lib/brief-handoff.ts`).
+After Cal.com reports a booking, the page shows a confirmation with the date, time, time zone, the Google Meet link when Cal.com provides it, and links to reschedule or cancel. A booking that needs approval shows as **requested**, not booked. After a visitor sends a project brief on the Contact page, **Book a meeting about this brief** opens the booking page on the Project Consultation with their name, email, company, service, budget, timeline and description already filled in. The details travel in the tab's `sessionStorage`, never in the URL, and are cleared once the booking is made (`src/lib/brief-handoff.ts`).
 
 The code is in `src/components/booking/` (`BookingDesk.tsx` runs the two steps, `CalBooking.tsx` the booker and confirmation, `ManualBooking.tsx` the fallback picker), `src/lib/cal-embed.ts` (Cal.com's loader) and `src/content/booking.ts` (configuration and meeting types). Styles are in `src/styles/booking.css` (cards) and `src/styles/booker.css` (step 2).
 

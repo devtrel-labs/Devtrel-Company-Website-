@@ -94,8 +94,8 @@ test(
     for (const [path, body] of pages) {
       for (const label of ["Services", "Solutions", "About", "Contact"])
         assert.match(body, new RegExp(">" + label + "<"), label + " missing from nav on " + path);
-      assert.ok(body.includes(">Book a call<"), "Booking CTA missing on " + path);
-      assert.doesNotMatch(body, /href="\/contact#book"|<a [^>]*>Book a (?:consultation|meeting)</, "Old booking link on " + path);
+      assert.ok(body.includes(">Book a meeting<"), "Booking CTA missing on " + path);
+      assert.doesNotMatch(body, /href="\/contact#book"|<a [^>]*>Book a (?:consultation|call)</, "Old booking link on " + path);
       assert.doesNotMatch(
         body,
         /Routecraft|Fieldbook|Sample reviews|Try Split|studio reel|customer testimonials|trusted by|Social media (?:marketing|advertising)|href="\/(?:work|dispatch|standards|process|industries|insights|careers|faq)(?:["/#])/i,

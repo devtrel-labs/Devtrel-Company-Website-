@@ -39,7 +39,7 @@ export default function Home() {
         <FAQ />
         <BookingSection
           id="book-a-meeting"
-          label="Book a call"
+          label="Book a meeting"
           title="Ready to talk? Pick a time."
           tone="dark"
         />

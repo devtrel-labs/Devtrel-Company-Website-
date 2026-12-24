@@ -11,7 +11,7 @@ export default function Footer() {
             </h2>
             <div className="end-actions">
               <a className="primary" href="/book-a-meeting">
-                Book a call
+                Book a meeting
               </a>
               <button className="under" type="button" data-open="brief">
                 Or send a brief

@@ -138,7 +138,7 @@ export const defaultMeetingType = isMeetingType(calcom.defaultType)
   ? calcom.defaultType
   : meetingTypes[0].slug;
 
-/** The one booking page. Every "Book a call" link on the site uses this. */
+/** The one booking page. Every "Book a meeting" link on the site uses this. */
 export const bookingPath = "/book-a-meeting";
 
 /**

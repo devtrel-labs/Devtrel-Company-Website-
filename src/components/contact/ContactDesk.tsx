@@ -28,7 +28,7 @@ export default function ContactDesk() {
         <h3>What happens next?</h3>
         <p className="dt-copy">
           We read every brief and reply by email within {replyWithin}.{" "}
-          {live && "Want to talk it through? After sending, you can book a call with these details filled in."}{" "}
+          {live && "Want to talk it through? After sending, you can book a meeting with these details filled in."}{" "}
           Sending this form carries no commitment.
         </p>
       </div>
@@ -43,7 +43,7 @@ export default function ContactDesk() {
                 href={bookingHref({ type: "project-consultation" })}
                 onClick={() => saveBriefForBooking(sent)}
               >
-                Book a call about this brief
+                Book a meeting about this brief
               </a>
             ) : null
           }

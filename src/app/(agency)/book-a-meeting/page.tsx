@@ -7,7 +7,7 @@ import { presales } from "@/content/faq";
 import { site } from "@/content/site";
 
 export const metadata = meta(
-  "Book a call",
+  "Book a meeting",
   "Book a free 30-minute discovery call, a project consultation or a technical meeting with Devtrel’s engineers. Pick a time in your own time zone; every call runs on Google Meet.",
 );
 
@@ -32,13 +32,13 @@ export default function BookACall() {
   if (calcom.username) preconnect(calcom.origin);
   return (
     <Book
-      active="Book a call"
+      active="Book a meeting"
       invite="Prefer to start in writing?"
       action="Send a project brief"
       href="/contact#brief"
     >
       <Intro
-        label="Book a call"
+        label="Book a meeting"
         title="Talk to the team behind the work."
         copy="Two quick steps: choose the call that fits where you are, then pick a time in your own time zone. You get a calendar invite with a Google Meet link straight away."
         href="#booking"

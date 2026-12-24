@@ -8,7 +8,7 @@ import "@/styles/booking.css";
  */
 export default function BookingSection({
   id = "booking",
-  label = "Book a call",
+  label = "Book a meeting",
   title = "Choose the conversation you need.",
   copy = "Pick a meeting, then a date and time in your own time zone. Cal.com sends the confirmation and a calendar invite with the Google Meet link.",
   tone = "",

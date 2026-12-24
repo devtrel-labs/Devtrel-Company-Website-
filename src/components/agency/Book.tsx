@@ -18,7 +18,7 @@ export function Book({
   children,
   service,
   invite = "What are you building?",
-  action = "Book a call",
+  action = "Book a meeting",
   href = bookingPath,
 }: {
   active: string;

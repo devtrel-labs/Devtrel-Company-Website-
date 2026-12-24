@@ -34,11 +34,11 @@ export default function Header({
         </nav>
         <div className="head-actions">
           <a
-            href={active === "Book a call" ? "#booking" : "/book-a-meeting"}
+            href={active === "Book a meeting" ? "#booking" : "/book-a-meeting"}
             className="primary"
-            aria-current={active === "Book a call" ? "page" : undefined}
+            aria-current={active === "Book a meeting" ? "page" : undefined}
           >
-            Book a call
+            Book a meeting
           </a>
           <button
             className="burger"
