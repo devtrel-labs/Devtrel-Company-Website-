@@ -27,6 +27,9 @@ function zoneAbbr(timeZone: string) {
 const studioName = zoneName(studio.timeZone, "longGeneric");
 const studioShort = zoneAbbr(studio.timeZone);
 const homeCity = regions.find((r) => r.home)?.city;
+/** IANA zones used in the United States. */
+const usZone =
+  /^(America\/(New_York|Detroit|Indiana\/\w+|Kentucky\/\w+|Chicago|Menominee|North_Dakota\/\w+|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak)|Pacific\/Honolulu)$/;
 
 /** 12-hour clock, the format US visitors expect: "9:00 AM". */
 function clock(time: number, timeZone: string) {
@@ -77,13 +80,15 @@ export default function Coverage() {
   const open = state ? state.open <= state.now && state.now < state.close : false;
   const mine = (r: Region) => state?.zone === r.timeZone;
   const listed = state && regions.some((r) => r.timeZone === state.zone);
+  // A US visitor outside the listed zones (Phoenix, Anchorage, Honolulu…) gets their own row.
+  // Elsewhere, only the listed regions are shown.
   const visitor: Region | null =
-    state && !listed
+    state && !listed && usZone.test(state.zone)
       ? {
           name: "Your time zone",
-          city: state.zone.replace(/_/g, " "),
+          city: state.zone.split("/").pop()!.replace(/_/g, " "),
           timeZone: state.zone,
-          group: "world",
+          group: "us",
         }
       : null;
 
@@ -141,11 +146,8 @@ export default function Coverage() {
           </thead>
           {groups.map((g) => {
             const rows = [
-              ...(g.id === "us" && visitor?.timeZone.startsWith("America/") ? [visitor] : []),
               ...regions.filter((r) => r.group === g.id),
-              ...(g.id === "world" && visitor && !visitor.timeZone.startsWith("America/")
-                ? [visitor]
-                : []),
+              ...(visitor?.group === g.id ? [visitor] : []),
             ];
             return (
               <tbody key={g.id}>
